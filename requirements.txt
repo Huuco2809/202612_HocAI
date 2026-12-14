@@ -1,0 +1,17 @@
+# Xu ly du lieu
+numpy
+pandas
+openpyxl        # doc/ghi file Excel
+
+# Ve bieu do
+matplotlib
+
+# Goi web / API
+requests
+python-dotenv   # doc API key tu file .env
+
+# Lam viec voi Claude AI
+anthropic
+
+# Notebook (chay code tung o trong VS Code)
+ipykernel

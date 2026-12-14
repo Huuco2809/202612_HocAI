@@ -1,0 +1,17 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+node_modules/
+dist/
+*.db
+data/
+backups/
+samples/
+mockup/
+
+# tài liệu nội bộ
+ket qua kiem dinh cong to 2026/
+*.pdf
