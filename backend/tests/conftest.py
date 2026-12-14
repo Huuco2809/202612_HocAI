@@ -2,7 +2,9 @@ import os
 import tempfile
 from pathlib import Path
 
-os.environ["DATABASE_URL"] = "sqlite:///" + (Path(tempfile.mkdtemp()) / "test.db").as_posix()
+_TAM = Path(tempfile.mkdtemp())
+os.environ["DATABASE_URL"] = "sqlite:///" + (_TAM / "test.db").as_posix()
+os.environ["THU_MUC_FILE"] = str(_TAM / "pdfs")
 
 import pytest
 from fastapi.testclient import TestClient

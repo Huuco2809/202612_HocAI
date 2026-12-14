@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
+from app import api_tai_len, hang_doi
 from app.api import router
 from app.database import ROOT, SessionLocal
 from app.nap_san import nap_san_neu_trong
@@ -12,6 +13,7 @@ from app.nap_san import nap_san_neu_trong
 async def lifespan(_app: FastAPI):
     with SessionLocal() as db:
         nap_san_neu_trong(db)
+    hang_doi.bat_dau()
     yield
 
 
@@ -25,6 +27,7 @@ def health():
 
 
 app.include_router(router)
+app.include_router(api_tai_len.router)
 
 
 # Giữ route này ở cuối file: trả file tĩnh, còn lại trả index.html để tải lại trang con không lỗi

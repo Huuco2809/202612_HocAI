@@ -8,7 +8,9 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.bang_theo_doi import chuan, doc_ngay
 from app.database import get_db
+from app.doc_giay import gon
 from app.models import LanKiemDinh, ViTri
+from app.xu_ly import _khoa_ngay, lan_hien_tai
 
 router = APIRouter(prefix="/api")
 
@@ -21,6 +23,8 @@ def lan_ra(k: LanKiemDinh) -> dict:
     return {
         "id": k.id, "nguon": k.nguon, "soCheTao": k.so_che_tao, "ngayThucHien": ghi_ngay(k.ngay_thuc_hien), "soTem": k.so_tem,
         "soGcn": k.so_gcn, "ngayCap": ghi_ngay(k.ngay_cap), "hieuLucDen": ghi_ngay(k.hieu_luc_den), "ketLuan": k.ket_luan, "file": k.file,
+        "fileId": k.file_id, "trang": k.trang, "donVi": k.don_vi, "phuongPhap": k.phuong_phap, "thongTin": k.thong_tin,
+        "hangMuc": k.hang_muc, "saiSoCongTo": k.sai_so_cong_to, "saiSoTuTi": k.sai_so_tu_ti,
     }
 
 
@@ -30,13 +34,18 @@ def vi_tri_ra(v: ViTri) -> dict:
         "hang": v.hang, "kieu": v.kieu, "nsx": v.nsx, "soCheTao": v.so_che_tao, "tySo": v.ty_so, "dungLuong": v.dung_luong,
         "capChinhXac": v.cap_chinh_xac, "heSoNhan": v.he_so_nhan, "ct": v.ct, "pt": v.pt, "pdm": v.pdm, "soQdPdm": v.so_qd_pdm,
         "keHoachPdm": v.ke_hoach_pdm, "thoiHan": v.thoi_han, "keHoach": ghi_ngay(v.ke_hoach),
-        "lichSu": [lan_ra(k) for k in v.lich_su],
+        "han": ghi_ngay(v.han), "hanNguon": v.han_nguon, "canXem": v.can_xem,
+        "lichSu": [lan_ra(k) for k in lan_hien_tai(v)],
+        "thayThe": [{
+            "soCheTao": t.so_che_tao, "kieu": t.kieu, "tu": ghi_ngay(t.tu_ngay), "den": ghi_ngay(t.den_ngay), "ketLuan": t.ket_luan,
+            "lichSu": [lan_ra(k) for k in sorted((k for k in v.lich_su if gon(k.so_che_tao) == gon(t.so_che_tao)), key=_khoa_ngay, reverse=True)],
+        } for t in sorted(v.thay_the, key=lambda t: t.den_ngay or date.min, reverse=True)],
     }
 
 
 @router.get("/vi-tri")
 def danh_sach(db: Session = Depends(get_db)):
-    ds = db.scalars(select(ViTri).options(selectinload(ViTri.lich_su)).order_by(ViTri.thu_tu)).all()
+    ds = db.scalars(select(ViTri).options(selectinload(ViTri.lich_su), selectinload(ViTri.thay_the)).order_by(ViTri.thu_tu)).all()
     return [vi_tri_ra(v) for v in ds]
 
 
@@ -87,6 +96,8 @@ def sua_tay(id: str, body: SuaTay, db: Session = Depends(get_db)):
         if k == "pdm" and gt:
             gt = _chuan_pdm(gt)
         setattr(v, cot, gt)
+    if {"pdm", "soQdPdm"} & body.model_fields_set:
+        v.can_xem = None  # đã nhập lại PDM sau khi thay thiết bị
     db.commit()
     db.refresh(v)
     return vi_tri_ra(v)

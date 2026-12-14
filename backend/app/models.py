@@ -1,6 +1,6 @@
-from datetime import date
+from datetime import date, datetime
 
-from sqlalchemy import Date, ForeignKey, Integer, String
+from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -36,13 +36,16 @@ class ViTri(Base):
     # Hạn, kế hoạch
     thoi_han: Mapped[str | None] = mapped_column(String(40))
     ke_hoach: Mapped[date | None] = mapped_column(Date)
+    han: Mapped[date | None] = mapped_column(Date)
+    han_nguon: Mapped[str | None] = mapped_column(String(120))
+    can_xem: Mapped[str | None] = mapped_column(String(300))  # nhắc việc, vd nhập lại PDM sau khi thay thiết bị
 
-    lich_su: Mapped[list["LanKiemDinh"]] = relationship(
-        back_populates="vi_tri", cascade="all, delete-orphan", order_by="LanKiemDinh.ngay_thuc_hien.desc()")
+    lich_su: Mapped[list["LanKiemDinh"]] = relationship(back_populates="vi_tri", cascade="all, delete-orphan")
+    thay_the: Mapped[list["ThayThe"]] = relationship(back_populates="vi_tri", cascade="all, delete-orphan")
 
 
 class LanKiemDinh(Base):
-    """Một lần kiểm định của thiết bị tại vị trí."""
+    """Một lần kiểm định của một thiết bị (theo số chế tạo) tại vị trí."""
     __tablename__ = "lan_kiem_dinh"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -56,5 +59,79 @@ class LanKiemDinh(Base):
     hieu_luc_den: Mapped[date | None] = mapped_column(Date)
     ket_luan: Mapped[str | None] = mapped_column(String(40))
     file: Mapped[str | None] = mapped_column(String(300))
+    file_id: Mapped[int | None] = mapped_column(Integer)
+    trang: Mapped[str | None] = mapped_column(String(20))
+    don_vi: Mapped[str | None] = mapped_column(String(200))
+    phuong_phap: Mapped[str | None] = mapped_column(String(80))
+    thong_tin: Mapped[list | None] = mapped_column(JSON)  # [[tên, giá trị], ...]
+    hang_muc: Mapped[list | None] = mapped_column(JSON)  # [{ten, kq}]
+    sai_so_cong_to: Mapped[list | None] = mapped_column(JSON)
+    sai_so_tu_ti: Mapped[list | None] = mapped_column(JSON)
 
     vi_tri: Mapped[ViTri] = relationship(back_populates="lich_su")
+
+
+class ThayThe(Base):
+    """Thiết bị đã tháo khỏi vị trí."""
+    __tablename__ = "thay_the"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    vi_tri_id: Mapped[str] = mapped_column(ForeignKey("vi_tri.id"), index=True)
+    so_che_tao: Mapped[str] = mapped_column(String(80))
+    kieu: Mapped[str | None] = mapped_column(String(80))
+    tu_ngay: Mapped[date | None] = mapped_column(Date)
+    den_ngay: Mapped[date | None] = mapped_column(Date)
+    ket_luan: Mapped[str | None] = mapped_column(String(200))
+
+    vi_tri: Mapped[ViTri] = relationship(back_populates="thay_the")
+
+
+class FileTaiLen(Base):
+    """Một file người dùng đẩy lên."""
+    __tablename__ = "file_tai_len"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dot: Mapped[str] = mapped_column(String(40), index=True)  # mã lần đẩy
+    ten: Mapped[str] = mapped_column(String(300))  # tên kèm thư mục con
+    duong_dan: Mapped[str] = mapped_column(String(500))
+    luc: Mapped[datetime] = mapped_column(DateTime)
+    trang_thai: Mapped[str] = mapped_column(String(20), default="Chờ đọc")  # Chờ đọc / Đang đọc / Xong / Lỗi / Không đọc
+    loi: Mapped[str | None] = mapped_column(Text)
+    so_trang: Mapped[int | None] = mapped_column(Integer)
+
+
+class Phieu(Base):
+    """Một giấy AI tìm thấy trong file, kèm kết quả so với sổ."""
+    __tablename__ = "phieu"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    file_id: Mapped[int] = mapped_column(ForeignKey("file_tai_len.id"), index=True)
+    trang: Mapped[str | None] = mapped_column(String(20))
+    kieu_giay: Mapped[str] = mapped_column(String(40))
+    tieu_de: Mapped[str] = mapped_column(String(200))
+    vi_tri_id: Mapped[str | None] = mapped_column(String(80))
+    cach_tim: Mapped[str | None] = mapped_column(String(200))
+    du_lieu: Mapped[dict] = mapped_column(JSON)  # nội dung AI đọc (người dùng sửa được)
+    canh_bao: Mapped[list] = mapped_column(JSON, default=list)  # [{ma, o, ly_do}]
+    thay_doi: Mapped[list] = mapped_column(JSON, default=list)  # [{muc, cu, moi}]
+    trang_thai: Mapped[str] = mapped_column(String(20))  # Tự cập nhật / Chờ xem / Đã cập nhật / Bỏ qua / Trùng / Lưu kèm / Đã hoàn tác
+    ghi_chu: Mapped[str | None] = mapped_column(Text)
+    luc: Mapped[datetime] = mapped_column(DateTime)
+
+    file: Mapped[FileTaiLen] = relationship()
+
+
+class NhatKy(Base):
+    """Một lần cập nhật sổ, có thể hoàn tác."""
+    __tablename__ = "nhat_ky"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    luc: Mapped[datetime] = mapped_column(DateTime)
+    phieu_id: Mapped[int] = mapped_column(ForeignKey("phieu.id"))
+    vi_tri_id: Mapped[str] = mapped_column(String(80), index=True)
+    file: Mapped[str] = mapped_column(String(300))
+    cach: Mapped[str] = mapped_column(String(20))  # Tự động / Bạn duyệt
+    thay_doi: Mapped[list] = mapped_column(JSON)
+    truoc: Mapped[dict] = mapped_column(JSON)  # ảnh chụp vị trí trước khi cập nhật
+    da_hoan_tac: Mapped[bool] = mapped_column(Boolean, default=False)
+    luc_hoan_tac: Mapped[datetime | None] = mapped_column(DateTime)

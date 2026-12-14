@@ -1,0 +1,670 @@
+{
+ "giay": [
+  {
+   "loai_giay": "GCN đầy đủ",
+   "mo_ta": "Giấy chứng nhận kiểm định",
+   "trang_dau": 1,
+   "trang_cuoi": 3,
+   "loai_thiet_bi": "Công tơ",
+   "so_gcn": "240500222/TNĐMN-ĐK",
+   "so_gcn_trang_kq": "240500222/TNĐMN-ĐK",
+   "so_che_tao": "20017051",
+   "so_san_xuat_trang_kq": "20017051",
+   "kieu": "PB3KAGGHT-5",
+   "nha_san_xuat": "Elster",
+   "nam_san_xuat": null,
+   "ty_so": null,
+   "cap_chinh_xac": "0.2",
+   "dung_luong": null,
+   "noi_su_dung": "231M – Nhà máy Thủy Điện Đồng Nai 4",
+   "don_vi_kiem_dinh": "Công ty Thí nghiệm điện Miền Nam",
+   "phuong_phap": "ĐLVN 39:2019",
+   "ngay_thuc_hien": null,
+   "ngay_cap": "07/05/2024",
+   "hieu_luc_den": "30/04/2027",
+   "ket_luan": "Đạt",
+   "ket_luan_nguyen_van": "Đạt yêu cầu kỹ thuật đo lường",
+   "so_tem": "VN/N14-A73247",
+   "thong_tin_them": [],
+   "hang_muc": [
+    {
+     "ten": "Kiểm tra bên ngoài",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra khả năng hiển thị",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra khả năng làm việc",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra độ bền cách điện",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra không tải",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra ngưỡng độ nhậy",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra thanh ghi điện năng",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra thanh ghi công suất cực đại",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra khả năng chuyển mạch thời gian",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra độ trôi của đồng hồ thời gian",
+     "ket_qua": "Đạt"
+    }
+   ],
+   "sai_so_cong_to": [
+    {
+     "stt": 1,
+     "dien_ap": "100",
+     "tai": "Imax",
+     "pha": "ABC",
+     "cos": "1",
+     "giao_wh": "-0,070",
+     "giao_varh": "-0,070",
+     "nhan_wh": "-0,030",
+     "nhan_varh": "-0,080"
+    },
+    {
+     "stt": 2,
+     "dien_ap": "100",
+     "tai": "100",
+     "pha": "ABC",
+     "cos": "1",
+     "giao_wh": "-0,030",
+     "giao_varh": "-0,100",
+     "nhan_wh": "-0,090",
+     "nhan_varh": "-0,090"
+    },
+    {
+     "stt": 3,
+     "dien_ap": "100",
+     "tai": "100",
+     "pha": "ABC",
+     "cos": "0.5L",
+     "giao_wh": "0,050",
+     "giao_varh": "-0,130",
+     "nhan_wh": "0,050",
+     "nhan_varh": "-0,170"
+    },
+    {
+     "stt": 4,
+     "dien_ap": "100",
+     "tai": "100",
+     "pha": "ABC",
+     "cos": "0.8C",
+     "giao_wh": "-0,100",
+     "giao_varh": "0,130",
+     "nhan_wh": "-0,120",
+     "nhan_varh": "-0,070"
+    },
+    {
+     "stt": 5,
+     "dien_ap": "100",
+     "tai": "50",
+     "pha": "ABC",
+     "cos": "1",
+     "giao_wh": "-0,120",
+     "giao_varh": "-0,110",
+     "nhan_wh": "-0,110",
+     "nhan_varh": "-0,110"
+    },
+    {
+     "stt": 6,
+     "dien_ap": "100",
+     "tai": "50",
+     "pha": "ABC",
+     "cos": "0.5L",
+     "giao_wh": "0,060",
+     "giao_varh": "-0,210",
+     "nhan_wh": "0,060",
+     "nhan_varh": "-0,210"
+    },
+    {
+     "stt": 7,
+     "dien_ap": "100",
+     "tai": "50",
+     "pha": "ABC",
+     "cos": "0.8C",
+     "giao_wh": "-0,090",
+     "giao_varh": "-0,070",
+     "nhan_wh": "-0,120",
+     "nhan_varh": "-0,060"
+    },
+    {
+     "stt": 8,
+     "dien_ap": "100",
+     "tai": "10",
+     "pha": "ABC",
+     "cos": "1",
+     "giao_wh": "-0,030",
+     "giao_varh": "-0,040",
+     "nhan_wh": "-0,100",
+     "nhan_varh": "-0,100"
+    },
+    {
+     "stt": 9,
+     "dien_ap": "100",
+     "tai": "10",
+     "pha": "ABC",
+     "cos": "0.5L",
+     "giao_wh": "0,010",
+     "giao_varh": "-0,120",
+     "nhan_wh": "0,000",
+     "nhan_varh": "-0,120"
+    },
+    {
+     "stt": 10,
+     "dien_ap": "100",
+     "tai": "10",
+     "pha": "ABC",
+     "cos": "0.8C",
+     "giao_wh": "-0,090",
+     "giao_varh": "-0,030",
+     "nhan_wh": "-0,080",
+     "nhan_varh": "-0,030"
+    },
+    {
+     "stt": 11,
+     "dien_ap": "100",
+     "tai": "5",
+     "pha": "ABC",
+     "cos": "1",
+     "giao_wh": "-0,040",
+     "giao_varh": "-0,080",
+     "nhan_wh": "-0,110",
+     "nhan_varh": "-0,120"
+    },
+    {
+     "stt": 12,
+     "dien_ap": "100",
+     "tai": "Imax",
+     "pha": "A",
+     "cos": "1",
+     "giao_wh": "-0,130",
+     "giao_varh": "-0,100",
+     "nhan_wh": "-0,170",
+     "nhan_varh": "-0,170"
+    },
+    {
+     "stt": 13,
+     "dien_ap": "100",
+     "tai": "100",
+     "pha": "A",
+     "cos": "1",
+     "giao_wh": "-0,020",
+     "giao_varh": "-0,200",
+     "nhan_wh": "-0,030",
+     "nhan_varh": "0,020"
+    },
+    {
+     "stt": 14,
+     "dien_ap": "100",
+     "tai": "100",
+     "pha": "A",
+     "cos": "0.5L",
+     "giao_wh": "-0,100",
+     "giao_varh": "-0,240",
+     "nhan_wh": "0,000",
+     "nhan_varh": "-0,220"
+    },
+    {
+     "stt": 15,
+     "dien_ap": "100",
+     "tai": "50",
+     "pha": "A",
+     "cos": "1",
+     "giao_wh": "-0,180",
+     "giao_varh": "-0,060",
+     "nhan_wh": "-0,080",
+     "nhan_varh": "-0,060"
+    },
+    {
+     "stt": 16,
+     "dien_ap": "100",
+     "tai": "50",
+     "pha": "A",
+     "cos": "0.5L",
+     "giao_wh": "-0,120",
+     "giao_varh": "-0,220",
+     "nhan_wh": "0,020",
+     "nhan_varh": "-0,200"
+    },
+    {
+     "stt": 17,
+     "dien_ap": "100",
+     "tai": "10",
+     "pha": "A",
+     "cos": "1",
+     "giao_wh": "-0,140",
+     "giao_varh": "-0,120",
+     "nhan_wh": "-0,120",
+     "nhan_varh": "-0,120"
+    },
+    {
+     "stt": 18,
+     "dien_ap": "100",
+     "tai": "Imax",
+     "pha": "B",
+     "cos": "1",
+     "giao_wh": "-0,030",
+     "giao_varh": "0,070",
+     "nhan_wh": "0,170",
+     "nhan_varh": "0,000"
+    },
+    {
+     "stt": 19,
+     "dien_ap": "100",
+     "tai": "100",
+     "pha": "B",
+     "cos": "1",
+     "giao_wh": "-0,140",
+     "giao_varh": "-0,140",
+     "nhan_wh": "0,060",
+     "nhan_varh": "-0,120"
+    },
+    {
+     "stt": 20,
+     "dien_ap": "100",
+     "tai": "100",
+     "pha": "B",
+     "cos": "0.5L",
+     "giao_wh": "0,000",
+     "giao_varh": "-0,200",
+     "nhan_wh": "0,160",
+     "nhan_varh": "-0,180"
+    },
+    {
+     "stt": 21,
+     "dien_ap": "100",
+     "tai": "50",
+     "pha": "B",
+     "cos": "1",
+     "giao_wh": "0,020",
+     "giao_varh": "0,040",
+     "nhan_wh": "0,000",
+     "nhan_varh": "0,020"
+    },
+    {
+     "stt": 22,
+     "dien_ap": "100",
+     "tai": "50",
+     "pha": "B",
+     "cos": "0.5L",
+     "giao_wh": "0,160",
+     "giao_varh": "-0,100",
+     "nhan_wh": "0,100",
+     "nhan_varh": "-0,100"
+    },
+    {
+     "stt": 23,
+     "dien_ap": "100",
+     "tai": "10",
+     "pha": "B",
+     "cos": "1",
+     "giao_wh": "0,000",
+     "giao_varh": "0,000",
+     "nhan_wh": "-0,020",
+     "nhan_varh": "0,020"
+    },
+    {
+     "stt": 24,
+     "dien_ap": "100",
+     "tai": "Imax",
+     "pha": "C",
+     "cos": "1",
+     "giao_wh": "-0,070",
+     "giao_varh": "-0,170",
+     "nhan_wh": "-0,100",
+     "nhan_varh": "-0,070"
+    },
+    {
+     "stt": 25,
+     "dien_ap": "100",
+     "tai": "100",
+     "pha": "C",
+     "cos": "1",
+     "giao_wh": "0,000",
+     "giao_varh": "-0,200",
+     "nhan_wh": "-0,140",
+     "nhan_varh": "-0,160"
+    },
+    {
+     "stt": 26,
+     "dien_ap": "100",
+     "tai": "100",
+     "pha": "C",
+     "cos": "0.5L",
+     "giao_wh": "-0,020",
+     "giao_varh": "-0,180",
+     "nhan_wh": "0,040",
+     "nhan_varh": "-0,140"
+    },
+    {
+     "stt": 27,
+     "dien_ap": "100",
+     "tai": "50",
+     "pha": "C",
+     "cos": "1",
+     "giao_wh": "-0,060",
+     "giao_varh": "-0,100",
+     "nhan_wh": "-0,080",
+     "nhan_varh": "-0,020"
+    },
+    {
+     "stt": 28,
+     "dien_ap": "100",
+     "tai": "50",
+     "pha": "C",
+     "cos": "0.5L",
+     "giao_wh": "-0,020",
+     "giao_varh": "-0,240",
+     "nhan_wh": "0,060",
+     "nhan_varh": "-0,260"
+    },
+    {
+     "stt": 29,
+     "dien_ap": "100",
+     "tai": "10",
+     "pha": "C",
+     "cos": "1",
+     "giao_wh": "-0,070",
+     "giao_varh": "-0,110",
+     "nhan_wh": "-0,080",
+     "nhan_varh": "-0,080"
+    },
+    {
+     "stt": 30,
+     "dien_ap": "91,3",
+     "tai": "100",
+     "pha": "ABC",
+     "cos": "1",
+     "giao_wh": "0,000",
+     "giao_varh": "0,000",
+     "nhan_wh": null,
+     "nhan_varh": null
+    },
+    {
+     "stt": 31,
+     "dien_ap": "377,9",
+     "tai": "100",
+     "pha": "ABC",
+     "cos": "1",
+     "giao_wh": "0,000",
+     "giao_varh": "0,000",
+     "nhan_wh": null,
+     "nhan_varh": null
+    },
+    {
+     "stt": 32,
+     "dien_ap": "91,3",
+     "tai": "100",
+     "pha": "ABC",
+     "cos": "0.5L",
+     "giao_wh": "0,000",
+     "giao_varh": "0,000",
+     "nhan_wh": null,
+     "nhan_varh": null
+    },
+    {
+     "stt": 33,
+     "dien_ap": "377,9",
+     "tai": "100",
+     "pha": "ABC",
+     "cos": "0.5L",
+     "giao_wh": "0,000",
+     "giao_varh": "0,000",
+     "nhan_wh": null,
+     "nhan_varh": null
+    }
+   ],
+   "sai_so_tu_ti": [],
+   "o_khong_chac": []
+  },
+  {
+   "loai_giay": "GCN đầy đủ",
+   "mo_ta": "Giấy chứng nhận kiểm định",
+   "trang_dau": 4,
+   "trang_cuoi": 5,
+   "loai_thiet_bi": "TI",
+   "so_gcn": "240500285/TNĐMN-ĐL",
+   "so_gcn_trang_kq": "240500285/TNĐMN-ĐL",
+   "so_che_tao": "1901825",
+   "so_san_xuat_trang_kq": "1901825",
+   "kieu": "IOSK 245",
+   "nha_san_xuat": "Trench",
+   "nam_san_xuat": "2013",
+   "ty_so": "600/1/1/1/1 A",
+   "cap_chinh_xac": "0.2; 5P20; 5P20; 5P20",
+   "dung_luong": "30; 30; 30; 30 VA",
+   "noi_su_dung": "TI 271 – Pha C – Nhà máy Thủy Điện Đồng Nai 3",
+   "don_vi_kiem_dinh": "Công ty Thí nghiệm điện Miền Nam",
+   "phuong_phap": "ĐLVN 329:2019",
+   "ngay_thuc_hien": "12/04/2024",
+   "ngay_cap": "10/10/2024",
+   "hieu_luc_den": "30/04/2029",
+   "ket_luan": "Đạt",
+   "ket_luan_nguyen_van": "Đạt yêu cầu kỹ thuật đo lường",
+   "so_tem": "C 45061",
+   "thong_tin_them": [],
+   "hang_muc": [
+    {
+     "ten": "Kiểm tra bên ngoài",
+     "ket_qua": "Đạt yêu cầu"
+    },
+    {
+     "ten": "Kiểm tra kỹ thuật",
+     "ket_qua": "Đạt yêu cầu"
+    },
+    {
+     "ten": "Kiểm tra cực tính",
+     "ket_qua": "Đúng cực tính"
+    }
+   ],
+   "sai_so_cong_to": [],
+   "sai_so_tu_ti": [
+    {
+     "cuon": "1S1–1S2 (0,2)",
+     "dung_luong": "100%",
+     "muc": "5%",
+     "f": "-0,094",
+     "delta": "+4,6"
+    },
+    {
+     "cuon": "1S1–1S2 (0,2)",
+     "dung_luong": "100%",
+     "muc": "20%",
+     "f": "-0,093",
+     "delta": "+3,5"
+    },
+    {
+     "cuon": "1S1–1S2 (0,2)",
+     "dung_luong": "100%",
+     "muc": "100%",
+     "f": "-0,067",
+     "delta": "+3,4"
+    },
+    {
+     "cuon": "1S1–1S2 (0,2)",
+     "dung_luong": "100%",
+     "muc": "120%",
+     "f": "-0,060",
+     "delta": "+3,0"
+    },
+    {
+     "cuon": "1S1–1S2 (0,2)",
+     "dung_luong": "25%",
+     "muc": "5%",
+     "f": "-0,010",
+     "delta": "+1,5"
+    },
+    {
+     "cuon": "1S1–1S2 (0,2)",
+     "dung_luong": "25%",
+     "muc": "20%",
+     "f": "-0,022",
+     "delta": "+1,3"
+    },
+    {
+     "cuon": "1S1–1S2 (0,2)",
+     "dung_luong": "25%",
+     "muc": "100%",
+     "f": "-0,018",
+     "delta": "+1,0"
+    },
+    {
+     "cuon": "1S1–1S2 (0,2)",
+     "dung_luong": "25%",
+     "muc": "120%",
+     "f": "-0,016",
+     "delta": "+0,8"
+    }
+   ],
+   "o_khong_chac": []
+  },
+  {
+   "loai_giay": "GCN đầy đủ",
+   "mo_ta": "Giấy chứng nhận kiểm định",
+   "trang_dau": 6,
+   "trang_cuoi": 7,
+   "loai_thiet_bi": "TU",
+   "so_gcn": "240500286/TNĐMN-ĐL",
+   "so_gcn_trang_kq": "240500286/TNĐMN-ĐL",
+   "so_che_tao": "13004525",
+   "so_san_xuat_trang_kq": "13004525",
+   "kieu": "TCVT 245",
+   "nha_san_xuat": "Trench",
+   "nam_san_xuat": null,
+   "ty_so": "220:√3/0.11:√3/0.11:√3 kV",
+   "cap_chinh_xac": "0.2; 0.2",
+   "dung_luong": "50; 50 VA",
+   "noi_su_dung": "TU C212 – Pha A – Nhà máy Thủy Điện Đồng Nai 3",
+   "don_vi_kiem_dinh": "Công ty Thí nghiệm điện Miền Nam",
+   "phuong_phap": "ĐLVN 327:2019",
+   "ngay_thuc_hien": "12/04/2024",
+   "ngay_cap": "07/05/2024",
+   "hieu_luc_den": "30/04/2029",
+   "ket_luan": "Đạt",
+   "ket_luan_nguyen_van": "Đạt yêu cầu kỹ thuật đo lường",
+   "so_tem": "C 45062",
+   "thong_tin_them": [],
+   "hang_muc": [
+    {
+     "ten": "Kiểm tra bên ngoài",
+     "ket_qua": "Đạt yêu cầu"
+    },
+    {
+     "ten": "Kiểm tra kỹ thuật",
+     "ket_qua": "Đạt yêu cầu"
+    },
+    {
+     "ten": "Kiểm tra cực tính",
+     "ket_qua": "Đúng cực tính"
+    }
+   ],
+   "sai_so_cong_to": [],
+   "sai_so_tu_ti": [
+    {
+     "cuon": "1a–1n (0,2)",
+     "dung_luong": "100%",
+     "muc": "80%",
+     "f": "-0,026",
+     "delta": "-1,7"
+    },
+    {
+     "cuon": "1a–1n (0,2)",
+     "dung_luong": "100%",
+     "muc": "100%",
+     "f": "-0,024",
+     "delta": "-1,3"
+    },
+    {
+     "cuon": "1a–1n (0,2)",
+     "dung_luong": "100%",
+     "muc": "120%",
+     "f": "-0,021",
+     "delta": "-1,2"
+    },
+    {
+     "cuon": "1a–1n (0,2)",
+     "dung_luong": "25%",
+     "muc": "80%",
+     "f": "+0,103",
+     "delta": "+3,0"
+    },
+    {
+     "cuon": "1a–1n (0,2)",
+     "dung_luong": "25%",
+     "muc": "100%",
+     "f": "+0,100",
+     "delta": "+2,7"
+    },
+    {
+     "cuon": "1a–1n (0,2)",
+     "dung_luong": "25%",
+     "muc": "120%",
+     "f": "+0,095",
+     "delta": "+2,3"
+    },
+    {
+     "cuon": "2a–2n (0,2)",
+     "dung_luong": "100%",
+     "muc": "80%",
+     "f": "+0,062",
+     "delta": "+0,6"
+    },
+    {
+     "cuon": "2a–2n (0,2)",
+     "dung_luong": "100%",
+     "muc": "100%",
+     "f": "+0,060",
+     "delta": "+0,4"
+    },
+    {
+     "cuon": "2a–2n (0,2)",
+     "dung_luong": "100%",
+     "muc": "120%",
+     "f": "+0,058",
+     "delta": "+0,3"
+    },
+    {
+     "cuon": "2a–2n (0,2)",
+     "dung_luong": "25%",
+     "muc": "80%",
+     "f": "+0,184",
+     "delta": "+0,2"
+    },
+    {
+     "cuon": "2a–2n (0,2)",
+     "dung_luong": "25%",
+     "muc": "100%",
+     "f": "+0,180",
+     "delta": "+0,1"
+    },
+    {
+     "cuon": "2a–2n (0,2)",
+     "dung_luong": "25%",
+     "muc": "120%",
+     "f": "+0,180",
+     "delta": "+0,1"
+    }
+   ],
+   "o_khong_chac": []
+  }
+ ]
+}

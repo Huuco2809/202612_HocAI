@@ -45,6 +45,8 @@ def ghi_vao_so(db: Session, ds: list[dict], ten_file: str) -> int:
             pdm=_gt(v, "pdm"), so_qd_pdm=_gt(v, "so_qd_pdm"), ke_hoach_pdm=_gt(v, "ke_hoach_pdm"),
             thoi_han=_gt(v, "thoi_han"), ke_hoach=doc_ngay(v.get("ke_hoach")),
         )
+        if vt.ke_hoach:  # chưa có giấy: tạm lấy cột Kế hoạch của bảng làm hạn
+            vt.han, vt.han_nguon = vt.ke_hoach, "theo bảng theo dõi"
         if v.get("ngay_kiem_dinh") or v.get("so_tem"):
             vt.lich_su.append(LanKiemDinh(
                 so_che_tao=vt.so_che_tao, nguon="Bảng theo dõi", ngay_thuc_hien=doc_ngay(v.get("ngay_kiem_dinh")),
