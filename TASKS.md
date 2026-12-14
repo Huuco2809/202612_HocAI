@@ -16,10 +16,10 @@
 - [x] Giao diện Đẩy file & cập nhật, Nhật ký (F3, F5, F6, F7)
 - [x] Chi tiết: thẻ Kết quả kiểm định, lịch sử thay thế, mở file gốc (F8, F9)
 - [x] Build, chạy cả ứng dụng, kiểm tra C2–C10
-## GĐ3. Cảnh báo, tra cứu, xuất báo cáo — đang làm
+## GĐ3. Cảnh báo, tra cứu, xuất báo cáo — xong
 - [x] Cài đặt lưu trong sổ: mốc Sắp hết hạn / Gấp, chu kỳ kế hoạch, ngưỡng so sánh; đổi chu kỳ thì tính lại kế hoạch (F13)
 - [x] Trạng thái hạn 5 mức (F10)
 - [x] Xuất Excel đúng mẫu 3 sheet và theo bộ lọc (F12)
-- [ ] Giao diện: ô đếm và nhãn theo cài đặt, tìm theo số GCN/tem mọi lần, nút xuất, hộp Cài đặt (F10, F11, F12, F13)
-- [ ] Build, chạy cả ứng dụng, kiểm tra C11, C13
+- [x] Giao diện: ô đếm và nhãn theo cài đặt, tìm theo số GCN/tem mọi lần, nút xuất, hộp Cài đặt (F10, F11, F12, F13)
+- [x] Build, chạy cả ứng dụng, kiểm tra C11, C13
 ## GĐ4. So sánh sai số qua các năm — chưa làm

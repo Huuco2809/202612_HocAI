@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
-import { ExternalLink, Filter, Search, Settings2 } from "lucide-react"
+import { ExternalLink, FileDown, FileSpreadsheet, Filter, Search, Settings2 } from "lucide-react"
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -11,13 +11,14 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { conNgay, fmt, hanCua, linkFile, NHOM, pdmHetHan, TRANG_THAI, trangThai, type LanKiemDinh, type Loai, type NhaMay, type SuaTay, type ThietBi, type TrangThai } from "./data"
-import { setStore, suaTay, useStore } from "./store"
+import { conNgay, fmt, hanCua, linkFile, xuatBaoCao, xuatTheoLoc, NHOM, pdmHetHan, TRANG_THAI, trangThai, type LanKiemDinh, type Loai, type NhaMay, type SuaTay, type ThietBi, type TrangThai } from "./data"
+import { luuCaiDatMoi, setStore, suaTay, useStore } from "./store"
 
 // ---------- Nhãn ----------
 const MAU: Record<TrangThai, string> = {
@@ -63,7 +64,7 @@ export function useDanhSach(loc: BoLoc) {
   // Ô đếm tính theo mọi bộ lọc trừ trạng thái, để bấm vào là lọc đúng
   const coSo = tatCa.filter((d) =>
     (!loc.nhaMay || d.nhaMay === loc.nhaMay) && (!loc.loai || d.loai === loc.loai) && (!loc.tinhChat || d.tinhChat.includes(loc.tinhChat)) &&
-    (!q || [d.ten, d.soCheTao, d.lichSu[0]?.soTem, d.lichSu[0]?.soGcn, d.kieu].some((v) => (v ?? "").toLowerCase().includes(q))))
+    (!q || [d.ten, d.soCheTao, d.kieu, ...d.lichSu.flatMap((l) => [l.soTem, l.soGcn])].some((v) => (v ?? "").toLowerCase().includes(q))))
   const dem = Object.fromEntries(TRANG_THAI.map((s) => [s, coSo.filter((d) => d.tt === s).length])) as Record<TrangThai, number>
   const dong = coSo.filter((d) => !loc.tt || d.tt === loc.tt)
   const theoNhom = Object.fromEntries(NHOM.map((n) => [n, dong.filter((d) => d.loai === n)])) as Record<Loai, Dong[]>
@@ -178,41 +179,70 @@ export function HangLoc({ loc, setLoc, coLoai }: { loc: BoLoc; setLoc: (l: BoLoc
   )
 }
 
-// ---------- Cài đặt ----------
-export function NutCaiDat() {
-  const { sapHet, gap } = useStore()
-  const [a, setA] = useState(String(sapHet))
-  const [b, setB] = useState(String(gap))
-  const [mo, setMo] = useState(false)
-  const loi = Number(b) >= Number(a) ? "Số ngày Gấp phải nhỏ hơn số ngày Sắp hết hạn" : ""
+// ---------- Xuất Excel ----------
+export function NutXuat({ ids }: { ids: string[] }) {
+  const [dang, setDang] = useState<"" | "mau" | "loc">("")
+  const chay = async (loai: "mau" | "loc") => {
+    setDang(loai)
+    try {
+      await (loai === "mau" ? xuatBaoCao() : xuatTheoLoc(ids))
+      toast.success(loai === "mau" ? "Đã xuất báo cáo đúng mẫu" : `Đã xuất ${ids.length} thiết bị đang hiện`)
+    } catch (e) { toast.error((e as Error).message) } finally { setDang("") }
+  }
   return (
-    <Dialog open={mo} onOpenChange={(v) => { setMo(v); if (v) { setA(String(sapHet)); setB(String(gap)) } }}>
+    <>
+      <Button variant="outline" disabled={!!dang} onClick={() => chay("mau")}>{dang === "mau" ? <Spinner /> : <FileSpreadsheet />} Xuất báo cáo đúng mẫu</Button>
+      <Button variant="outline" disabled={!!dang || !ids.length} onClick={() => chay("loc")}>{dang === "loc" ? <Spinner /> : <FileDown />} Xuất theo bộ lọc ({ids.length})</Button>
+    </>
+  )
+}
+
+// ---------- Cài đặt ----------
+const soVN = (n: number) => String(n).replace(".", ",")
+export function NutCaiDat() {
+  const st = useStore()
+  const giaTriDau = () => ({
+    sapHet: String(st.sapHet), gap: String(st.gap), ct: String(st.chuKy["Công tơ"]), tu: String(st.chuKy.TU), ti: String(st.chuKy.TI),
+    pct: soVN(st.nguongTroi.pct), phut: soVN(st.nguongTroi.phut),
+  })
+  const [v, setV] = useState(giaTriDau)
+  const [mo, setMo] = useState(false)
+  const [dangLuu, setDangLuu] = useState(false)
+  const [loiLuu, setLoiLuu] = useState("")
+  const loi = Number(v.gap) >= Number(v.sapHet) ? "Số ngày Gấp phải nhỏ hơn số ngày Sắp hết hạn" : ""
+  const o = (k: keyof ReturnType<typeof giaTriDau>, nhan: string, kieu = "number") => (
+    <Field><FieldLabel htmlFor={`cd-${k}`}>{nhan}</FieldLabel><Input id={`cd-${k}`} type={kieu} inputMode="decimal" value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} /></Field>
+  )
+  const luu = async () => {
+    setDangLuu(true); setLoiLuu("")
+    try {
+      const doi = await luuCaiDatMoi({ sapHet: v.sapHet, gap: v.gap, chuKy: { "Công tơ": v.ct, TU: v.tu, TI: v.ti }, nguongPct: v.pct, nguongPhut: v.phut })
+      setMo(false)
+      toast.success(doi ? `Đã lưu cài đặt. Kế hoạch của ${doi} vị trí được tính lại theo chu kỳ mới.` : "Đã lưu cài đặt")
+    } catch (e) { setLoiLuu((e as Error).message) } finally { setDangLuu(false) }
+  }
+  return (
+    <Dialog open={mo} onOpenChange={(x) => { setMo(x); setLoiLuu(""); if (x) setV(giaTriDau()) }}>
       <DialogTrigger asChild><Button variant="ghost" size="icon" aria-label="Cài đặt"><Settings2 /></Button></DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Cài đặt</DialogTitle>
-          <DialogDescription>Mốc cảnh báo tính theo số ngày còn lại đến hạn (hiệu lực trên giấy).</DialogDescription>
+          <DialogDescription>Mốc cảnh báo tính theo số ngày còn lại đến hạn kiểm định.</DialogDescription>
         </DialogHeader>
         <FieldGroup>
-          <Field><FieldLabel htmlFor="sapHet">Sắp hết hạn khi còn tối đa (ngày)</FieldLabel><Input id="sapHet" type="number" value={a} onChange={(e) => setA(e.target.value)} /></Field>
+          {o("sapHet", "Sắp hết hạn khi còn tối đa (ngày)")}
           <Field>
-            <FieldLabel htmlFor="gap">Gấp khi còn tối đa (ngày)</FieldLabel><Input id="gap" type="number" value={b} onChange={(e) => setB(e.target.value)} />
+            <FieldLabel htmlFor="cd-gap">Gấp khi còn tối đa (ngày)</FieldLabel><Input id="cd-gap" type="number" value={v.gap} onChange={(e) => setV({ ...v, gap: e.target.value })} />
             {loi && <FieldDescription className="text-destructive">{loi}</FieldDescription>}
           </Field>
-          <div className="grid grid-cols-3 gap-3">
-            {[["Chu kỳ công tơ", "3"], ["Chu kỳ TU", "5"], ["Chu kỳ TI", "5"]].map(([n, v]) => (
-              <Field key={n}><FieldLabel>{n} (năm)</FieldLabel><Input type="number" defaultValue={v} /></Field>
-            ))}
-          </div>
-          <FieldDescription>Kế hoạch kiểm định = ngày hết hạn trên giấy + chu kỳ.</FieldDescription>
-          <div className="grid grid-cols-2 gap-3">
-            <Field><FieldLabel>Ngưỡng thay đổi sai số (%)</FieldLabel><Input defaultValue="0,10" /></Field>
-            <Field><FieldLabel>Ngưỡng thay đổi góc δ (phút)</FieldLabel><Input defaultValue="1,0" /></Field>
-          </div>
+          <div className="grid grid-cols-3 gap-3">{o("ct", "Chu kỳ công tơ (năm)")}{o("tu", "Chu kỳ TU (năm)")}{o("ti", "Chu kỳ TI (năm)")}</div>
+          <FieldDescription>Kế hoạch kiểm định = ngày hết hạn trên GCN + chu kỳ. Đổi chu kỳ thì kế hoạch của các vị trí đã có GCN được tính lại.</FieldDescription>
+          <div className="grid grid-cols-2 gap-3">{o("pct", "Ngưỡng thay đổi sai số (%)", "text")}{o("phut", "Ngưỡng thay đổi góc δ (phút)", "text")}</div>
           <FieldDescription>Khi so sánh các năm, điểm đo thay đổi từ ngưỡng trở lên được tô vàng.</FieldDescription>
+          {loiLuu && <FieldDescription className="text-destructive">{loiLuu}</FieldDescription>}
         </FieldGroup>
         <DialogFooter>
-          <Button disabled={!!loi} onClick={() => { setStore({ sapHet: Number(a), gap: Number(b) }); setMo(false); toast.success("Đã lưu cài đặt") }}>Lưu</Button>
+          <Button disabled={!!loi || dangLuu} onClick={luu}>{dangLuu ? "Đang lưu…" : "Lưu"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

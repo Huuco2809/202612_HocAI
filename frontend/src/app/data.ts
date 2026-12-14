@@ -114,3 +114,28 @@ export const hoanTacNhatKy = (id: number) => goi<DongNhatKy>(`/api/nhat-ky/${id}
 export const docLaiFile = (id: number) => goi<FileTL>(`/api/file/${id}/doc-lai`, { method: "POST" })
 export const linkFile = (id: number) => `/api/file/${id}`
 export const anhTrang = (id: number, so: number) => `/api/file/${id}/trang/${so}`
+
+// ---------- Cài đặt, xuất Excel ----------
+export type CaiDat = { sapHet: number; gap: number; chuKy: Record<Loai, number>; nguongPct: number; nguongPhut: number }
+export const layCaiDat = () => goi<CaiDat>("/api/cai-dat")
+export const luuCaiDat = (v: Record<string, unknown>) =>
+  goi<CaiDat & { soKeHoachDoi: number }>("/api/cai-dat", { method: "PUT", headers: JSON_H, body: JSON.stringify(v) })
+
+/** Tải file Excel về máy */
+async function taiVe(url: string, init?: RequestInit) {
+  let r: Response
+  try { r = await fetch(url, init) } catch { throw new Error("Không kết nối được tới ứng dụng. Kiểm tra ứng dụng còn đang chạy không.") }
+  if (!r.ok) {
+    let loi = ""
+    try { const j = await r.json(); loi = typeof j.detail === "string" ? j.detail : "" } catch { /* không phải JSON */ }
+    throw new Error(loi || `Không xuất được file (mã ${r.status}).`)
+  }
+  const ten = /filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") ?? "")?.[1] ?? "bao-cao.xlsx"
+  const a = document.createElement("a")
+  a.href = URL.createObjectURL(await r.blob())
+  a.download = ten
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+}
+export const xuatBaoCao = () => taiVe("/api/xuat/bao-cao")
+export const xuatTheoLoc = (ids: string[]) => taiVe("/api/xuat/theo-loc", { method: "POST", headers: JSON_H, body: JSON.stringify({ ids }) })
