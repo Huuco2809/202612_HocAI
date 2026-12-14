@@ -5,10 +5,10 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from sqlalchemy import Date, DateTime, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app.bang_theo_doi import doc_ngay
-from app.cai_dat import CHU_KY_NAM
+from app.cai_dat import chu_ky
 from app.doc_giay import gon
 from app.models import FileTaiLen, LanKiemDinh, NhatKy, Phieu, ThayThe, ViTri
 
@@ -450,7 +450,7 @@ def _cap_nhat_han(vt: ViTri, lan: LanKiemDinh):
         return False
     if lan.nguon == "GCN" and lan.hieu_luc_den:
         vt.han, vt.han_nguon = lan.hieu_luc_den, f"theo GCN {lan.so_gcn}"
-        vt.ke_hoach = cong_nam(lan.hieu_luc_den, CHU_KY_NAM[vt.loai])
+        vt.ke_hoach = cong_nam(lan.hieu_luc_den, chu_ky(object_session(vt), vt.loai))
     return True
 
 

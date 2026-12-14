@@ -135,3 +135,10 @@ class NhatKy(Base):
     truoc: Mapped[dict] = mapped_column(JSON)  # ảnh chụp vị trí trước khi cập nhật
     da_hoan_tac: Mapped[bool] = mapped_column(Boolean, default=False)
     luc_hoan_tac: Mapped[datetime | None] = mapped_column(DateTime)
+
+
+class CaiDat(Base):
+    """Các giá trị cài đặt, mỗi khóa một dòng."""
+    __tablename__ = "cai_dat"
+    khoa: Mapped[str] = mapped_column(String(40), primary_key=True)
+    gia_tri: Mapped[dict | float | int] = mapped_column(JSON)
