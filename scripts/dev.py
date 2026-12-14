@@ -28,6 +28,9 @@ def start(cmd, cwd):
     return subprocess.Popen(cmd, cwd=cwd, start_new_session=os.name != "nt")
 
 
+# Cập nhật cấu trúc cơ sở dữ liệu trước khi chạy
+subprocess.run([python, "-m", "alembic", "upgrade", "head"], cwd=ROOT, check=True)
+
 procs = []
 try:
     procs.append(start([python, "-m", "uvicorn", "app.main:app", "--app-dir", "backend",
