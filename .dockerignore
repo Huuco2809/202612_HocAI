@@ -1,0 +1,16 @@
+.git
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+**/node_modules
+frontend/dist
+mockup
+data
+backups
+samples
+.env
+*.db
+*.pdf
+.vscode
+.claude

@@ -1,0 +1,21 @@
+# Chạy:   docker compose up -d --build
+# Dừng:   docker compose down
+# Xem log: docker compose logs -f
+services:
+  so-kiem-dinh:
+    build: .
+    image: so-kiem-dinh:latest
+    container_name: so-kiem-dinh
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env            # ANTHROPIC_API_KEY, ANTHROPIC_MODEL (không đưa vào image)
+        required: false
+    environment:
+      DATABASE_URL: sqlite:///./data/app.db   # = /app/data/app.db trong container
+      THU_MUC_FILE: /app/data/pdfs
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - ./data:/app/data            # cơ sở dữ liệu và file PDF đã đẩy: giữ lại khi tạo lại container
+      - ./samples:/app/samples:ro   # chỉ cần lần đầu, khi sổ trống, để nạp 116 vị trí từ bảng theo dõi

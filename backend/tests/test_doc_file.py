@@ -374,3 +374,20 @@ def test_pdf_hong_va_thieu_khoa_bao_ro(monkeypatch, tmp_path):
     monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
     with pytest.raises(LoiDoc, match="Chưa có khóa AI"):
         doc_giay.doc_file(tot)
+
+
+def test_file_goc_tim_lai_khi_doi_may(client, tmp_path, monkeypatch):
+    """Đường dẫn cũ kiểu Windows không còn (ví dụ chạy trong Docker): vẫn mở được file trong thư mục file."""
+    import pymupdf
+    monkeypatch.setenv("THU_MUC_FILE", str(tmp_path))
+    (tmp_path / "dot1").mkdir()
+    d = pymupdf.open()
+    d.new_page()
+    d.save(tmp_path / "dot1" / "000_giay.pdf")
+    with SessionLocal() as db:
+        f = FileTaiLen(dot="dot1", ten="giay.pdf", duong_dan=r"D:\may cu\data\pdfs\dot1\000_giay.pdf", luc=datetime.now(), trang_thai="Xong")
+        db.add(f)
+        db.commit()
+        fid = f.id
+    assert client.get(f"/api/file/{fid}").status_code == 200
+    assert client.get(f"/api/file/{fid}/trang/1").headers["content-type"] == "image/jpeg"

@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import ROOT, get_db
-from app.hang_doi import bao_co_viec
+from app.hang_doi import bao_co_viec, duong_dan_that, thu_muc_file
 from app.models import FileTaiLen, NhatKy, Phieu
 from app.api import lan_ra
 from app.xu_ly import CHO_XEM, BO_QUA, KHAC, LoiThaoTac, duyet_phieu, hoan_tac, lan_tu_giay, sua_phieu
@@ -56,7 +56,7 @@ def _ten_an_toan(ten: str) -> str:
 @router.post("/tai-len")
 async def tai_len(files: list[UploadFile] = File(...), duong_dan: list[str] = Form(default=[]), db: Session = Depends(get_db)):
     dot = uuid.uuid4().hex[:12]
-    thu_muc = Path(os.getenv("THU_MUC_FILE") or ROOT / "data" / "pdfs") / dot
+    thu_muc = thu_muc_file() / dot
     thu_muc.mkdir(parents=True, exist_ok=True)
     nhan = 0
     for i, up in enumerate(files):
@@ -150,7 +150,7 @@ def bo_cap_nhat(id: int, db: Session = Depends(get_db)):
 
 def _file(db: Session, id: int) -> FileTaiLen:
     f = db.get(FileTaiLen, id)
-    if not f or not Path(f.duong_dan).is_file():
+    if not f or not duong_dan_that(f).is_file():
         raise HTTPException(404, "Không tìm thấy file gốc")
     return f
 
@@ -171,7 +171,7 @@ def mo_file(id: int, db: Session = Depends(get_db)):
     f = _file(db, id)
     ten = Path(f.ten).name
     loai = "application/pdf" if ten.lower().endswith(".pdf") else None
-    return FileResponse(f.duong_dan, media_type=loai, filename=ten, content_disposition_type="inline")
+    return FileResponse(duong_dan_that(f), media_type=loai, filename=ten, content_disposition_type="inline")
 
 
 @router.get("/file/{id}/trang/{so}")
@@ -180,7 +180,7 @@ def anh_trang(id: int, so: int, db: Session = Depends(get_db)):
     if not f.duong_dan.lower().endswith(".pdf"):
         raise HTTPException(404, "File này không có ảnh trang")
     try:
-        doc = pymupdf.open(f.duong_dan)
+        doc = pymupdf.open(duong_dan_that(f))
     except Exception:
         raise HTTPException(404, "File PDF bị hỏng, không có ảnh trang")
     with doc:

@@ -1,5 +1,6 @@
 """Đọc lần lượt các file đã đẩy lên (chạy nền), mỗi giấy thành một phiếu."""
 import logging
+import os
 import threading
 from pathlib import Path
 
@@ -7,12 +8,24 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import doc_giay
-from app.database import SessionLocal
+from app.database import ROOT, SessionLocal
 from app.models import FileTaiLen
 from app.xu_ly import tao_phieu
 
 log = logging.getLogger(__name__)
 _co_viec = threading.Event()
+
+
+def thu_muc_file() -> Path:
+    return Path(os.getenv("THU_MUC_FILE") or ROOT / "data" / "pdfs")
+
+
+def duong_dan_that(f: FileTaiLen) -> Path:
+    """Đường dẫn file đã lưu. Ứng dụng dời sang máy khác hoặc chạy trong Docker thì tìm lại trong thư mục file."""
+    p = Path(f.duong_dan)
+    if p.is_file():
+        return p
+    return thu_muc_file() / f.dot / f.duong_dan.replace("\\", "/").rsplit("/", 1)[-1]
 
 
 def xu_ly_file(db: Session, f: FileTaiLen, doc=None) -> None:
@@ -21,7 +34,7 @@ def xu_ly_file(db: Session, f: FileTaiLen, doc=None) -> None:
     f.trang_thai, f.loi = "Đang đọc", None
     db.commit()
     try:
-        ds, so_trang = doc(Path(f.duong_dan))
+        ds, so_trang = doc(duong_dan_that(f))
     except doc_giay.LoiDoc as e:
         f.trang_thai, f.loi = "Lỗi", str(e)
         db.commit()
