@@ -100,7 +100,7 @@ Chỉ so các lần kiểm định của **cùng một thiết bị** (cùng s�
 - Cài đặt: hộp thoại mở từ M1.
 
 ## Quy tắc kiểm tra
-Mỗi quy tắc dưới đây làm phiếu vào mục **Chờ bạn xem**, trừ R1 là chặn hẳn.
+Mỗi quy tắc dưới đây làm phiếu vào mục **Chờ bạn xem**, trừ R1 là chặn hẳn, R9 và R10 không làm phiếu phải chờ.
 - R1 (`thieu_bat_buoc`). Thiếu Số chế tạo, Số GCN, Hiệu lực đến hoặc Kết luận, hoặc không xác định được vị trí. Khi đó **không cập nhật được** và báo ô còn thiếu. Với biên bản kiểm định thì không bắt buộc Số GCN và Hiệu lực đến.
 - R2 (`lech_so_gcn`). Số GCN ở trang GCN khác số ở trang kết quả.
 - R3 (`lech_so_che_tao`). Số chế tạo ở trang GCN khác "Số sản xuất" ở trang kết quả.
@@ -118,8 +118,8 @@ Mỗi quy tắc dưới đây làm phiếu vào mục **Chờ bạn xem**, trừ
 - R13 (`thieu_dau`). Trong bảng F/δ, một số không có dấu + hoặc − trong khi các số khác đều có dấu. Tô vàng để bạn xem. Ví dụ: TI 271 pha A Đồng Nai 3 (2101036), cuộn 2S1–2S2, 30 VA, 120% In ghi "0,062", các mức khác của dòng đó đều âm.
 - R14 (`pdm_thiet_bi_cu`). Sau khi thay thiết bị, hạn PDM và số QĐ PDM vẫn là của thiết bị cũ thì nhắc nhập lại bằng nút Sửa.
 
-**Thử trên số liệu thật** (hôm nay 12/12/2026, sổ nạp từ bảng theo dõi): đẩy 3 GCN mẫu lên thì **cả 3 phiếu vào mục Chờ bạn xem**.
-- Công tơ 20017051 bị R9 (giấy 2024 cũ hơn lần 3/4/2026 trong sổ).
+**Thử trên số liệu thật** (hôm nay 12/12/2026, sổ nạp từ bảng theo dõi): đẩy 3 GCN mẫu lên thì **2 phiếu vào mục Chờ bạn xem**, 1 phiếu tự vào lịch sử.
+- Công tơ 20017051 bị R9 (giấy 2024 cũ hơn lần 3/4/2026 trong sổ): tự vào lịch sử, không đổi hạn (người dùng chọn ngày 14/12/2026).
 - TI 1901825 và TU 13004525 bị R8 (nghi đảo ngày/tháng).
 
 Không phiếu nào bị R2 đến R7 hoặc R11.
@@ -168,7 +168,7 @@ Không phiếu nào bị R2 đến R7 hoặc R11.
 
 ## Tiêu chí chấp nhận
 - [ ] C1. Mở ứng dụng lần đầu, chọn Đồng Nai 3 thì thấy Công tơ (10), TU (18), TI (30). Bộ TUC212 có 3 pha với số chế tạo 13004525, 13004528, 13004529 và tính chất "Chính, Dự phòng 1".
-- [ ] C2. Đẩy GCN mẫu 7 trang lên thì thấy 3 phiếu ở mục Chờ bạn xem, ghép đúng vị trí: Công tơ 231M Đồng Nai 4 (trang 1–3), TI 271 pha C Đồng Nai 3 (trang 4–5), TUC212 pha A Đồng Nai 3 (trang 6–7).
+- [ ] C2. Đẩy GCN mẫu 7 trang lên thì thấy 3 phiếu ghép đúng vị trí: TI 271 pha C Đồng Nai 3 (trang 4–5) và TUC212 pha A Đồng Nai 3 (trang 6–7) ở mục Chờ bạn xem; Công tơ 231M Đồng Nai 4 (trang 1–3) ở mục Đã tự cập nhật, vào lịch sử, hạn không đổi.
 - [ ] C3. Phiếu TU có ô Ngày thực hiện tô vàng: "Giấy ghi 12/04/2024, sổ ghi 04/12/2024 – nghi đảo ngày/tháng". Mục Thay đổi gồm: Ngày kiểm định 04/12/2024 → 12/04/2024; Hạn 04/12/2029 (theo bảng) → 30/04/2029 (theo GCN); Kế hoạch 04/12/2029 → 30/04/2034.
 - [ ] C4. Bấm Cập nhật phiếu TU thì chi tiết TUC212 pha A có hạn 30/04/2029 "theo GCN 240500286/TNĐMN-ĐL", có hạng mục và bảng sai số 2 cuộn. Nhật ký có thêm 1 dòng.
 - [ ] C5. Bấm Hoàn tác dòng nhật ký đó thì TUC212 pha A trở về hạn 04/12/2029 (theo bảng theo dõi).
