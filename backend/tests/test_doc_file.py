@@ -343,3 +343,34 @@ def test_file_dai_doc_nhieu_luot(monkeypatch, tmp_path):
     giay, so = doc_giay.doc_file(p)
     assert so == 70 and len(goi) == 3
     assert [g["trang_dau"] for g in giay] == [1, 30, 31, 60, 61]
+
+
+def test_phieu_co_ket_qua_doc_duoc_va_ma_hoan_tac(so):
+    fid = day_len(GCN_MAU, TEN_GCN)
+    ds = {p["trang"]: p for p in phieu_cua(so, fid)}
+    ct = ds["1–3"]
+    assert ct["loai"] == "Công tơ" and len(ct["lan"]["saiSoCongTo"]) == 33 and len(ct["lan"]["hangMuc"]) == 10
+    assert ct["lan"]["fileId"] == fid and ct["nhatKyId"]
+    assert ds["6–7"]["nhatKyId"] is None and ds["6–7"]["lan"]["saiSoTuTi"]
+    nk = so.get("/api/nhat-ky").json()
+    assert nk[0]["tieuDe"] == ct["tieuDe"] and nk[0]["trang"] == "1–3" and "231M" in nk[0]["viTri"]
+    assert so.post(f"/api/nhat-ky/{ct['nhatKyId']}/hoan-tac").status_code == 200
+    ct2 = {p["trang"]: p for p in phieu_cua(so, fid)}["1–3"]
+    assert ct2["trangThai"] == "Đã hoàn tác" and ct2["nhatKyId"] is None
+
+
+def test_pdf_hong_va_thieu_khoa_bao_ro(monkeypatch, tmp_path):
+    import pymupdf
+    from app import doc_giay
+    hong = tmp_path / "hong.pdf"
+    hong.write_bytes(b"%PDF-1.4\n")
+    with pytest.raises(LoiDoc, match="bị hỏng"):
+        doc_giay.doc_file(hong)
+    tot = tmp_path / "tot.pdf"
+    d = pymupdf.open()
+    d.new_page()
+    d.save(tot)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    with pytest.raises(LoiDoc, match="Chưa có khóa AI"):
+        doc_giay.doc_file(tot)

@@ -1,5 +1,5 @@
 import { Fragment, useState } from "react"
-import { ChevronDown, ChevronRight, Ellipsis, Inbox, RotateCw } from "lucide-react"
+import { ChevronDown, ChevronRight, Ellipsis, Inbox, RotateCw, Upload } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -153,7 +153,10 @@ export function DanhSach() {
   if (thay) return thay
   return (
     <>
-      <p className="text-muted-foreground text-xs">Hôm nay: {homNay().toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" })}. Bấm một dòng để xem chi tiết và sửa.</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-muted-foreground mr-auto text-xs">Hôm nay: {homNay().toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" })}. Bấm một dòng để xem chi tiết và sửa.</p>
+        <Button onClick={() => go("tai-len")}><Upload /> Đẩy file lên</Button>
+      </div>
       <ChonNhaMay loc={loc} setLoc={setLoc} />
       <ODem dem={dem} loc={loc} setLoc={setLoc} />
       <HangLoc loc={loc} setLoc={setLoc} coLoai />

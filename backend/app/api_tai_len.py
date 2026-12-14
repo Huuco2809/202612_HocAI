@@ -13,7 +13,8 @@ from sqlalchemy.orm import Session
 from app.database import ROOT, get_db
 from app.hang_doi import bao_co_viec
 from app.models import FileTaiLen, NhatKy, Phieu
-from app.xu_ly import CHO_XEM, BO_QUA, LoiThaoTac, duyet_phieu, hoan_tac, sua_phieu
+from app.api import lan_ra
+from app.xu_ly import CHO_XEM, BO_QUA, KHAC, LoiThaoTac, duyet_phieu, hoan_tac, lan_tu_giay, sua_phieu
 
 router = APIRouter(prefix="/api")
 DOC_DUOC = {".pdf", ".docx", ".doc"}
@@ -25,15 +26,25 @@ def file_ra(f: FileTaiLen) -> dict:
             "luc": f.luc.strftime("%d/%m/%Y %H:%M")}
 
 
-def phieu_ra(p: Phieu) -> dict:
-    return {"id": p.id, "fileId": p.file_id, "file": p.file.ten, "trang": p.trang, "kieuGiay": p.kieu_giay,
+def phieu_ra(p: Phieu, db: Session | None = None) -> dict:
+    lan = None
+    if p.kieu_giay != KHAC:
+        lan = lan_ra(lan_tu_giay(p.du_lieu, p.du_lieu.get("so_che_tao"), None))
+        lan.update(fileId=p.file_id, file=p.file.ten)
+    nk = None
+    if db is not None:
+        nk = db.scalar(select(NhatKy.id).where(NhatKy.phieu_id == p.id, NhatKy.da_hoan_tac.is_(False))
+                       .order_by(NhatKy.id.desc()).limit(1))
+    return {"lan": lan, "nhatKyId": nk, "loai": p.du_lieu.get("loai_thiet_bi"),"id": p.id, "fileId": p.file_id, "file": p.file.ten, "trang": p.trang, "kieuGiay": p.kieu_giay,
             "tieuDe": p.tieu_de, "viTriId": p.vi_tri_id, "cachTim": p.cach_tim, "duLieu": p.du_lieu,
             "canhBao": p.canh_bao, "thayDoi": p.thay_doi, "trangThai": p.trang_thai, "ghiChu": p.ghi_chu,
             "luc": p.luc.strftime("%d/%m/%Y %H:%M")}
 
 
-def nhat_ky_ra(n: NhatKy) -> dict:
-    return {"id": n.id, "luc": n.luc.strftime("%d/%m/%Y %H:%M"), "phieuId": n.phieu_id, "viTriId": n.vi_tri_id,
+def nhat_ky_ra(n: NhatKy, db: Session) -> dict:
+    p = db.get(Phieu, n.phieu_id)
+    return {"tieuDe": p.tieu_de if p else "", "trang": p.trang if p else None, "fileId": p.file_id if p else None,
+            "viTri": (p.cach_tim or "").rsplit(" (", 1)[0] if p else "","id": n.id, "luc": n.luc.strftime("%d/%m/%Y %H:%M"), "phieuId": n.phieu_id, "viTriId": n.vi_tri_id,
             "file": n.file, "cach": n.cach, "thayDoi": n.thay_doi, "daHoanTac": n.da_hoan_tac,
             "lucHoanTac": n.luc_hoan_tac.strftime("%d/%m/%Y %H:%M") if n.luc_hoan_tac else None}
 
@@ -75,8 +86,8 @@ def tinh_hinh(dot: str | None = None, db: Session = Depends(get_db)):
     ids = [f.id for f in files]
     phieu_dot = db.scalars(select(Phieu).where(Phieu.file_id.in_(ids)).order_by(Phieu.id)).all() if ids else []
     cho = db.scalars(select(Phieu).where(Phieu.trang_thai == CHO_XEM).order_by(Phieu.id)).all()
-    return {"dot": dot, "files": [file_ra(f) for f in files], "phieu": [phieu_ra(p) for p in phieu_dot],
-            "choXem": [phieu_ra(p) for p in cho]}
+    return {"dot": dot, "files": [file_ra(f) for f in files], "phieu": [phieu_ra(p, db) for p in phieu_dot],
+            "choXem": [phieu_ra(p, db) for p in cho]}
 
 
 def _phieu(db: Session, id: int) -> Phieu:
@@ -94,7 +105,7 @@ def sua(id: int, body: dict, db: Session = Depends(get_db)):
     except LoiThaoTac as e:
         raise HTTPException(400, str(e))
     db.commit()
-    return phieu_ra(p)
+    return phieu_ra(p, db)
 
 
 @router.post("/phieu/{id}/cap-nhat")
@@ -106,7 +117,7 @@ def cap_nhat(id: int, db: Session = Depends(get_db)):
         db.commit()
         raise HTTPException(400, str(e))
     db.commit()
-    return phieu_ra(p)
+    return phieu_ra(p, db)
 
 
 @router.post("/phieu/{id}/bo-qua")
@@ -116,12 +127,12 @@ def bo_qua(id: int, db: Session = Depends(get_db)):
         raise HTTPException(400, "Chỉ bỏ qua được phiếu đang chờ xem.")
     p.trang_thai = BO_QUA
     db.commit()
-    return phieu_ra(p)
+    return phieu_ra(p, db)
 
 
 @router.get("/nhat-ky")
 def nhat_ky(db: Session = Depends(get_db)):
-    return [nhat_ky_ra(n) for n in db.scalars(select(NhatKy).order_by(NhatKy.id.desc()).limit(500))]
+    return [nhat_ky_ra(n, db) for n in db.scalars(select(NhatKy).order_by(NhatKy.id.desc()).limit(500))]
 
 
 @router.post("/nhat-ky/{id}/hoan-tac")
@@ -134,7 +145,7 @@ def bo_cap_nhat(id: int, db: Session = Depends(get_db)):
     except LoiThaoTac as e:
         raise HTTPException(400, str(e))
     db.commit()
-    return nhat_ky_ra(n)
+    return nhat_ky_ra(n, db)
 
 
 def _file(db: Session, id: int) -> FileTaiLen:
@@ -168,7 +179,11 @@ def anh_trang(id: int, so: int, db: Session = Depends(get_db)):
     f = _file(db, id)
     if not f.duong_dan.lower().endswith(".pdf"):
         raise HTTPException(404, "File này không có ảnh trang")
-    with pymupdf.open(f.duong_dan) as doc:
+    try:
+        doc = pymupdf.open(f.duong_dan)
+    except Exception:
+        raise HTTPException(404, "File PDF bị hỏng, không có ảnh trang")
+    with doc:
         if not 1 <= so <= doc.page_count:
             raise HTTPException(404, "Không có trang này")
         anh = doc[so - 1].get_pixmap(dpi=110).tobytes("jpeg", jpg_quality=80)

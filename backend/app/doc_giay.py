@@ -150,15 +150,26 @@ def _model() -> str:
 
 
 # ---------- Chuẩn bị nội dung ----------
+def _mo_pdf(path: Path):
+    try:
+        doc = pymupdf.open(path)
+    except Exception:
+        raise LoiDoc("File PDF bị hỏng, không mở được. Mở thử bằng máy, lưu lại rồi đẩy lên lần nữa.")
+    if doc.needs_pass:
+        doc.close()
+        raise LoiDoc("File PDF có mật khẩu. Bỏ mật khẩu rồi đẩy lại.")
+    return doc
+
+
 def so_trang_pdf(path: Path) -> int:
-    with pymupdf.open(path) as doc:
+    with _mo_pdf(path) as doc:
         return doc.page_count
 
 
 def noi_dung_pdf(path: Path, tu: int = 1, den: int | None = None) -> tuple[list[dict], int]:
     """Nội dung các trang tu..den (đánh số từ 1, giữ số trang thật trong file)."""
     khoi: list[dict] = []
-    with pymupdf.open(path) as doc:
+    with _mo_pdf(path) as doc:
         if doc.page_count > TOI_DA_TRANG:
             raise LoiDoc(f"File có {doc.page_count} trang, quá {TOI_DA_TRANG} trang. Hãy tách nhỏ rồi đẩy lại.")
         den = min(den or doc.page_count, doc.page_count)

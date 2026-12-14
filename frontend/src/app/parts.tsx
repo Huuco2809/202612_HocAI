@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
-import { Filter, Search, Settings2 } from "lucide-react"
+import { ExternalLink, Filter, Search, Settings2 } from "lucide-react"
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -16,7 +16,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { conNgay, fmt, hanCua, NHOM, pdmHetHan, TRANG_THAI, trangThai, type LanKiemDinh, type Loai, type NhaMay, type SuaTay, type ThietBi, type TrangThai } from "./data"
+import { conNgay, fmt, hanCua, linkFile, NHOM, pdmHetHan, TRANG_THAI, trangThai, type LanKiemDinh, type Loai, type NhaMay, type SuaTay, type ThietBi, type TrangThai } from "./data"
 import { setStore, suaTay, useStore } from "./store"
 
 // ---------- Nhãn ----------
@@ -220,13 +220,29 @@ export function NutCaiDat() {
 }
 
 // ---------- Kết quả kiểm định của một lần ----------
+/** Liên kết mở file gốc ở đúng trang (trình duyệt tự mở PDF) */
+export function MoFileGoc({ k, nho }: { k: LanKiemDinh; nho?: boolean }) {
+  if (!k.fileId) return null
+  const trang = k.trang?.split(/[–-]/)[0]
+  return (
+    <Button asChild variant={nho ? "link" : "outline"} size="sm" className={nho ? "h-auto p-0" : ""}>
+      <a href={`${linkFile(k.fileId)}${trang ? `#page=${trang}` : ""}`} target="_blank" rel="noreferrer"><ExternalLink /> Mở file gốc{k.trang ? ` (tr. ${k.trang})` : ""}</a>
+    </Button>
+  )
+}
+
 export function KetQua({ k, loai }: { k: LanKiemDinh; loai: Loai }) {
   if (!k.hangMuc && !k.saiSoCongTo && !k.saiSoTuTi)
-    return <p className="text-muted-foreground text-sm">Lần này lấy từ bảng theo dõi, chưa có giấy chứng nhận nên chưa có kết quả chi tiết. Tải GCN lên để bổ sung.</p>
+    return (
+      <p className="text-muted-foreground text-sm">
+        {k.nguon === "Bảng theo dõi" ? "Lần này lấy từ bảng theo dõi, chưa có giấy chứng nhận nên chưa có kết quả chi tiết. Đẩy GCN lên để bổ sung." : "Giấy này không có hạng mục và bảng sai số."}
+        {" "}<MoFileGoc k={k} nho />
+      </p>
+    )
   return (
     <div className="flex flex-col gap-4">
       <Card size="sm">
-        <CardHeader><CardTitle>{k.nguon === "Biên bản" ? "Biên bản kiểm định" : "Giấy chứng nhận kiểm định"} {fmt(k.ngayThucHien ?? k.ngayCap)}</CardTitle>
+        <CardHeader><CardTitle className="flex flex-wrap items-center gap-2">{k.nguon === "Biên bản" ? "Biên bản kiểm định" : "Giấy chứng nhận kiểm định"} {fmt(k.ngayThucHien ?? k.ngayCap)}<span className="ml-auto" /><MoFileGoc k={k} /></CardTitle>
           <CardDescription>{[k.soGcn, k.phuongPhap, k.donVi, k.soTem && `Tem ${k.soTem}`].filter(Boolean).join(" · ")}{k.nguon === "Biên bản" ? " · Biên bản không ghi số GCN và hiệu lực" : ""}</CardDescription></CardHeader>
         {k.thongTin && <CardContent className="grid gap-x-6 text-sm @3xl/main:grid-cols-2">{k.thongTin.filter(([, v]) => v).map(([n, v]) => <Muc key={n} nhan={n} gt={v} />)}</CardContent>}
       </Card>
@@ -470,7 +486,12 @@ export function ChiTiet({ d }: { d: Dong }) {
   const [lanChon, setLanChon] = useState(0)
   const [the, setThe] = useState(useStore().the ?? new URLSearchParams(location.search).get("the") ?? "tt")
   const tt0 = tomTat(d.lichSu[0])
-  const k = d.lichSu[lanChon] ?? d.lichSu[0]
+  // Các lần để xem kết quả: thiết bị đang lắp, rồi các thiết bị đã tháo
+  const cacLan = [
+    ...d.lichSu.map((l) => ({ l, nhan: "" })),
+    ...(d.thayThe ?? []).flatMap((x) => x.lichSu.map((l) => ({ l, nhan: ` · thiết bị đã tháo ${x.soCheTao}` }))),
+  ]
+  const k = cacLan[lanChon]?.l ?? d.lichSu[0]
   const ten = `${d.ten.startsWith(d.loai) ? "" : `${d.loai} `}${d.ten}${d.pha ? ` pha ${d.pha}` : ""}`
   return (
     <div className="flex flex-col gap-4">
@@ -524,20 +545,37 @@ export function ChiTiet({ d }: { d: Dong }) {
           {d.thayThe?.length ? (
             <Card size="sm">
               <CardHeader><CardTitle>Lịch sử thay thế</CardTitle></CardHeader>
-              <CardContent>{d.thayThe.map((x) => <Muc key={x.soCheTao} nhan={`Đã thay ngày ${fmt(x.den)}${x.ketLuan ? ` – ${x.ketLuan}` : ""}`} gt={`${x.kieu} · số chế tạo ${x.soCheTao}`} />)}</CardContent>
+              <CardContent>
+                <Table>
+                  <TableHeader><TableRow>{["Số chế tạo", "Kiểu", "Lắp từ", "Tháo ngày", "Kết luận lần cuối", ""].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
+                  <TableBody>
+                    {d.thayThe.map((x) => {
+                      const i = cacLan.findIndex((c) => c.l === x.lichSu[0])
+                      return (
+                        <TableRow key={x.soCheTao}>
+                          <TableCell className="font-medium">{x.soCheTao}</TableCell><TableCell>{x.kieu}</TableCell><TableCell>{fmt(x.tu) || "—"}</TableCell><TableCell>{fmt(x.den) || "—"}</TableCell>
+                          <TableCell>{x.ketLuan === "Không đạt" ? <NhanDo>Không đạt</NhanDo> : x.ketLuan}</TableCell>
+                          <TableCell>{i >= 0 && <Button variant="link" size="sm" onClick={() => { setLanChon(i); setThe("kq") }}>Xem kết quả ({x.lichSu.length} lần)</Button>}</TableCell>
+                        </TableRow>
+                      )
+                    })}
+                  </TableBody>
+                </Table>
+              </CardContent>
             </Card>
           ) : null}
           <Card size="sm">
             <CardHeader><CardTitle>Lịch sử kiểm định ({d.lichSu.length} lần)</CardTitle></CardHeader>
             <CardContent>
               <Table>
-                <TableHeader><TableRow>{["Ngày thực hiện", "Nguồn", "Số GCN", "Số tem", "Hiệu lực đến", "Kết luận", ""].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
+                <TableHeader><TableRow>{["Ngày thực hiện", "Nguồn", "Số GCN", "Số tem", "Hiệu lực đến", "Kết luận", "", ""].map((h, i) => <TableHead key={i}>{h}</TableHead>)}</TableRow></TableHeader>
                 <TableBody>
                   {d.lichSu.map((l, i) => (
                     <TableRow key={i}>
                       <TableCell>{fmt(l.ngayThucHien) || `cấp ${fmt(l.ngayCap)}`}</TableCell><TableCell>{l.nguon}</TableCell><TableCell>{l.soGcn}</TableCell><TableCell>{l.soTem}</TableCell>
                       <TableCell>{fmt(l.hieuLucDen)}</TableCell><TableCell>{l.ketLuan === "Không đạt" ? <NhanDo>Không đạt</NhanDo> : l.ketLuan}</TableCell>
                       <TableCell>{(l.hangMuc || l.saiSoCongTo || l.saiSoTuTi) && <Button variant="link" size="sm" onClick={() => { setLanChon(i); setThe("kq") }}>Xem kết quả</Button>}</TableCell>
+                      <TableCell><MoFileGoc k={l} nho /></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -546,9 +584,9 @@ export function ChiTiet({ d }: { d: Dong }) {
           </Card>
         </TabsContent>
         <TabsContent value="kq" className="mt-3 flex flex-col gap-3">
-          {d.lichSu.length > 1 && (
+          {cacLan.length > 1 && (
             <NativeSelect value={String(lanChon)} onChange={(e) => setLanChon(Number(e.target.value))}>
-              {d.lichSu.map((l, i) => <NativeSelectOption key={i} value={String(i)}>Lần {fmt(l.ngayThucHien) || `cấp ${fmt(l.ngayCap)}`} · {l.nguon}{l.soGcn ? ` ${l.soGcn}` : ""}</NativeSelectOption>)}
+              {cacLan.map(({ l, nhan }, i) => <NativeSelectOption key={i} value={String(i)}>Lần {fmt(l.ngayThucHien) || `cấp ${fmt(l.ngayCap)}`} · {l.nguon}{l.soGcn ? ` ${l.soGcn}` : ""}{nhan}</NativeSelectOption>)}
             </NativeSelect>
           )}
           {k ? <KetQua k={k} loai={d.loai} /> : <p className="text-muted-foreground text-sm">Chưa có lần kiểm định nào.</p>}

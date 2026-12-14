@@ -22,16 +22,19 @@ export type LanKiemDinh = {
   saiSoCongTo?: SaiSoCongTo[]
   saiSoTuTi?: SaiSoTuTi[]
   file?: string
+  fileId?: number
   trang?: string
+  soCheTao?: string
 }
 export type ThietBi = {
   id: string; nhaMay: NhaMay; loai: Loai; viTri: string; ten: string; pha?: string; tinhChat: string
   hang?: string; kieu?: string; nsx?: string; soCheTao?: string
   heSoNhan?: string; ct?: string; pt?: string; tySo?: string; dungLuong?: string; capChinhXac?: string
   pdm?: string; soQdPdm?: string; keHoachPdm?: string; keHoach?: string; thoiHan?: string
+  han?: string; hanNguon?: string
   lichSu: LanKiemDinh[] // mới nhất ở đầu
   canXem?: string; thu?: boolean
-  thayThe?: { soCheTao: string; kieu: string; den: string; ketLuan?: string; lan?: LanKiemDinh }[]
+  thayThe?: { soCheTao: string; kieu?: string; tu?: string; den?: string; ketLuan?: string; lichSu: LanKiemDinh[] }[]
 }
 
 /** Hôm nay, tính lại mỗi lần gọi (ứng dụng có thể mở qua đêm) */
@@ -43,13 +46,8 @@ export const parseNgay = (s: string) => { const [d, m, y] = s.split("/").map(Num
 export const fmt = (s?: string) => { if (!s) return ""; if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)) return s; const [d, m, y] = s.split("/"); return `${d.padStart(2, "0")}/${m.padStart(2, "0")}/${y}` }
 export const conNgay = (ngay: string) => Math.round((parseNgay(ngay).getTime() - homNay().getTime()) / 86400000)
 
-/** Hạn theo hiệu lực trên giấy; lần mới nhất chưa có GCN thì tạm theo kế hoạch của bảng theo dõi */
-export function hanCua(t: ThietBi): { ngay?: string; nguon: string } {
-  const moi = t.lichSu[0]
-  if (moi?.nguon === "GCN" && moi.hieuLucDen) return { ngay: moi.hieuLucDen, nguon: `theo GCN ${moi.soGcn ?? ""}`.trim() }
-  if (t.keHoach) return { ngay: t.keHoach, nguon: "theo bảng theo dõi" }
-  return { nguon: "" }
-}
+/** Hạn do ứng dụng tính (theo GCN mới nhất, hoặc tạm theo bảng theo dõi) */
+export const hanCua = (t: ThietBi): { ngay?: string; nguon: string } => ({ ngay: t.han, nguon: t.hanNguon ?? "" })
 export const trangThai = (ngay: number | undefined, sapHet: number, gap: number): TrangThai =>
   ngay === undefined ? "Chưa có hạn" : ngay < 0 ? "Quá hạn" : ngay <= gap ? "Gấp" : ngay <= sapHet ? "Sắp hết hạn" : "Còn hạn"
 export const pdmHetHan = (t: ThietBi) => !!t.pdm && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(t.pdm) && parseNgay(t.pdm) < homNay()
@@ -83,3 +81,36 @@ export const layDanhSach = () => goi<ThietBi[]>("/api/vi-tri")
 export type SuaTay = Partial<Record<"heSoNhan" | "ct" | "pt" | "pdm" | "soQdPdm" | "keHoachPdm", string | null>>
 export const luuSuaTay = (id: string, v: SuaTay) =>
   goi<ThietBi>(`/api/vi-tri/${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) })
+
+// ---------- Đẩy file, phiếu, nhật ký ----------
+export type CanhBao = { ma: string; o: string; ly_do: string }
+export type ThayDoi = { muc: string; cu: string; moi: string }
+export type TTPhieu = "Tự cập nhật" | "Chờ xem" | "Đã cập nhật" | "Bỏ qua" | "Trùng" | "Lưu kèm" | "Đã hoàn tác"
+export type Phieu = {
+  id: number; fileId: number; file: string; trang?: string; kieuGiay: string; tieuDe: string
+  viTriId?: string; cachTim?: string; duLieu: Record<string, unknown>; canhBao: CanhBao[]; thayDoi: ThayDoi[]
+  trangThai: TTPhieu; ghiChu?: string; luc: string; lan?: LanKiemDinh; nhatKyId?: number; loai?: Loai
+}
+export type FileTL = { id: number; ten: string; trangThai: "Chờ đọc" | "Đang đọc" | "Xong" | "Lỗi" | "Không đọc"; loi?: string; soTrang?: number; luc: string }
+export type LanDay = { dot?: string; files: FileTL[]; phieu: Phieu[]; choXem: Phieu[] }
+export type DongNhatKy = {
+  id: number; luc: string; phieuId: number; viTriId: string; file: string; cach: string; thayDoi: ThayDoi[]
+  daHoanTac: boolean; lucHoanTac?: string; tieuDe: string; trang?: string; fileId?: number; viTri: string
+}
+
+const JSON_H = { "Content-Type": "application/json" }
+export const layLanDay = (dot?: string) => goi<LanDay>(`/api/tai-len${dot ? `?dot=${encodeURIComponent(dot)}` : ""}`)
+export async function guiFile(ds: { file: File; duongDan: string }[]) {
+  const f = new FormData()
+  for (const x of ds) { f.append("files", x.file, x.file.name); f.append("duong_dan", x.duongDan) }
+  return goi<{ dot: string }>("/api/tai-len", { method: "POST", body: f })
+}
+export const suaPhieu = (id: number, duLieu: Record<string, unknown>) =>
+  goi<Phieu>(`/api/phieu/${id}`, { method: "PATCH", headers: JSON_H, body: JSON.stringify({ duLieu }) })
+export const capNhatPhieu = (id: number) => goi<Phieu>(`/api/phieu/${id}/cap-nhat`, { method: "POST" })
+export const boQuaPhieu = (id: number) => goi<Phieu>(`/api/phieu/${id}/bo-qua`, { method: "POST" })
+export const layNhatKy = () => goi<DongNhatKy[]>("/api/nhat-ky")
+export const hoanTacNhatKy = (id: number) => goi<DongNhatKy>(`/api/nhat-ky/${id}/hoan-tac`, { method: "POST" })
+export const docLaiFile = (id: number) => goi<FileTL>(`/api/file/${id}/doc-lai`, { method: "POST" })
+export const linkFile = (id: number) => `/api/file/${id}`
+export const anhTrang = (id: number, so: number) => `/api/file/${id}/trang/${so}`
