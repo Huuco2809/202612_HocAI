@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { ExternalLink, FileDown, FileSpreadsheet, Filter, Search, Settings2 } from "lucide-react"
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
@@ -17,7 +17,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { conNgay, fmt, hanCua, linkFile, xuatBaoCao, xuatTheoLoc, NHOM, pdmHetHan, TRANG_THAI, trangThai, type LanKiemDinh, type Loai, type NhaMay, type SuaTay, type ThietBi, type TrangThai } from "./data"
+import { conNgay, fmt, hanCua, laySoSanh, linkFile, xuatBaoCao, xuatTheoLoc, type KetQuaSoSanh, NHOM, pdmHetHan, TRANG_THAI, trangThai, type LanKiemDinh, type Loai, type NhaMay, type SuaTay, type ThietBi, type TrangThai } from "./data"
 import { luuCaiDatMoi, setStore, suaTay, useStore } from "./store"
 
 // ---------- Nhãn ----------
@@ -320,86 +320,47 @@ export function KetQua({ k, loai }: { k: LanKiemDinh; loai: Loai }) {
   )
 }
 
-// ---------- So sánh qua các năm ----------
-// ---------- So sánh sai số qua các lần kiểm định ----------
-const so = (s?: string) => (s && s !== "/" ? Number(s.replace(",", ".").replace("+", "")) : undefined)
-const ghiSo = (n?: number, dau = false) => (n === undefined ? "—" : `${dau && n > 0 ? "+" : ""}${n.toFixed(3).replace(".", ",")}`)
-const ngayCua = (k: LanKiemDinh) => k.ngayThucHien ?? k.ngayCap ?? ""
-type DiemDo = { key: string; nhan: string }
-const DL_CT = [["wh1", "Giao – Wh (%)"], ["varh1", "Giao – Varh (%)"], ["wh2", "Nhận – Wh (%)"], ["varh2", "Nhận – Varh (%)"]] as const
-const DL_TT = [["f", "Sai số tỉ số F (%)"], ["d", "Sai số góc δ (phút)"]] as const
-const pfChuan = (pf: string) => pf.replace(".", ",")
-const keyCT = (r: { u: string; pha: string; tai: string; pf: string }) => `${r.u && r.u !== "100" ? `U${r.u}|` : ""}${r.pha}|${r.tai}|${pfChuan(r.pf)}`
-const nhanCT = (r: { u: string; pha: string; tai: string; pf: string }) =>
-  `${r.pha} · ${r.tai === "Imax" ? "Imax" : `${r.tai}% In`} · cos ${pfChuan(r.pf)}${r.u && r.u !== "100" ? ` · U ${r.u}` : ""}`
-/** Dung lượng quy về % định mức: 30 VA ↔ 100 %, 7,5 VA ↔ 25 % (giấy 2024 ghi %, biên bản 2026 ghi VA) */
-const phanTramDL = (k: LanKiemDinh, cuon: string, dl: string) => {
-  if (dl.endsWith("%")) return dl
-  const ds = (k.saiSoTuTi ?? []).filter((r) => r.cuon === cuon).map((r) => parseFloat(r.dungLuong.replace(",", ".")))
-  return `${Math.round((parseFloat(dl.replace(",", ".")) / Math.max(...ds)) * 100)}%`
-}
+// ---------- So sánh sai số qua các lần kiểm định (máy chủ tính, giao diện vẽ) ----------
+const ghiSo = (n?: number | null, dau = false) => (n === undefined || n === null ? "—" : `${dau && n > 0 ? "+" : ""}${n.toFixed(3).replace(".", ",")}`)
+const MAU_DUONG = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]
 
 export function SoSanh({ d }: { d: Dong }) {
-  const { nguongTroi } = useStore()
-  const lan = [...d.lichSu].filter((k) => k.saiSoTuTi || k.saiSoCongTo).reverse() // cũ → mới
-  const ct = d.loai === "Công tơ"
   const [che, setChe] = useState<"hai" | "nhieu">("hai")
-  const [goc, setGoc] = useState(Math.max(0, lan.length - 2))
-  const [moi, setMoi] = useState(lan.length - 1)
-  const [chonNhieu, setChonNhieu] = useState<number[]>(lan.map((_, i) => i))
-  const [dl, setDl] = useState<string>(ct ? "wh1" : "f")
-  const cacCuon = [...new Set(lan.flatMap((k) => (k.saiSoTuTi ?? []).map((r) => r.cuon)))]
-  const [cuon, setCuon] = useState(cacCuon[0] ?? "")
+  const [hai, setHai] = useState<[number, number]>()
+  const [nhieu, setNhieu] = useState<number[]>()
+  const [dl, setDl] = useState<string>()
+  const [cuon, setCuon] = useState<string>()
   const [diemChon, setDiemChon] = useState<string>()
-  if (lan.length < 2)
+  const [kq, setKq] = useState<KetQuaSoSanh>()
+  const [loi, setLoi] = useState("")
+  const ids = kq?.lan.map((l) => l.id) ?? []
+  const chonIds = che === "hai" ? (hai ? [...new Set(hai)].map((i) => ids[i]).filter(Boolean) : undefined) : nhieu?.map((i) => ids[i]).filter(Boolean)
+  const khoa = JSON.stringify([chonIds, dl, cuon, d.lichSu.length])
+  useEffect(() => {
+    let huy = false
+    laySoSanh(d.id, { chon: chonIds, dl, cuon }).then((r) => { if (!huy) { setKq(r); setLoi("") } }, (e) => { if (!huy) setLoi((e as Error).message) })
+    return () => { huy = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d.id, khoa])
+  if (loi) return <p className="text-destructive text-sm">{loi}</p>
+  if (!kq) return <div className="text-muted-foreground flex items-center gap-2 text-sm"><Spinner /> Đang tính…</div>
+  if (!kq.du)
     return (
       <p className="text-muted-foreground text-sm">
-        Cần ít nhất 2 lần kiểm định có bảng sai số. Hiện có {lan.length} lần. Đẩy thêm giấy hoặc biên bản các năm trước (ví dụ 2020, 2021) để so sánh.
+        Cần ít nhất 2 lần kiểm định có bảng sai số. Hiện có {kq.lan.length} lần. Đẩy thêm giấy hoặc biên bản các năm trước (ví dụ 2020, 2021) để so sánh.
       </p>
     )
-  const nhanLan = (i: number) => {
-    const k = lan[i], n = ngayCua(k).split("/")[2]
-    const trung = lan.filter((x) => ngayCua(x).split("/")[2] === n).length > 1
-    return `${trung ? fmt(ngayCua(k)) : n}${k.thu ? " (thử)" : ""}`
-  }
-  const chon = che === "hai" ? [...new Set([goc, moi])].sort((a, b) => a - b) : [...chonNhieu].sort((a, b) => a - b)
-  // điểm đo và giá trị theo từng lần
-  const giaTri = (k: LanKiemDinh): Map<string, number | undefined> => {
-    const m = new Map<string, number | undefined>()
-    if (ct) for (const r of k.saiSoCongTo ?? []) m.set(keyCT(r), so(r[dl as "wh1"]))
-    else for (const r of (k.saiSoTuTi ?? []).filter((r) => r.cuon === cuon)) m.set(`${phanTramDL(k, r.cuon, r.dungLuong)}|${r.muc}`, so(r[dl as "f"]))
-    return m
-  }
-  const bang = lan.map(giaTri)
-  const diem: DiemDo[] = []
-  for (const k of lan) {
-    if (ct) for (const r of k.saiSoCongTo ?? []) { if (!diem.some((x) => x.key === keyCT(r))) diem.push({ key: keyCT(r), nhan: nhanCT(r) }) }
-    else for (const r of (k.saiSoTuTi ?? []).filter((r) => r.cuon === cuon)) {
-      const key = `${phanTramDL(k, r.cuon, r.dungLuong)}|${r.muc}`
-      if (!diem.some((x) => x.key === key)) diem.push({ key, nhan: `${key.split("|")[0]} dung lượng · ${r.muc} ${d.loai === "TI" ? "In" : "Un"}` })
-    }
-  }
+  const ct = d.loai === "Công tơ"
+  const lan = kq.lan
+  const chon = kq.chon!, dong = kq.dong!
   const dau = chon[0], cuoi = chon[chon.length - 1]
-  const coSo = (key: string) => chon.some((i) => bang[i].get(key) !== undefined)
-  diem.splice(0, diem.length, ...diem.filter((p) => coSo(p.key)))
-  const nguong = dl === "d" ? nguongTroi.phut : nguongTroi.pct
-  const dong = diem.map((p) => {
-    const a = bang[dau].get(p.key), b = bang[cuoi].get(p.key)
-    return { ...p, delta: a === undefined || b === undefined ? undefined : Math.round((b - a) * 1000) / 1000 }
-  })
-  const coDelta = dong.filter((x) => x.delta !== undefined)
-  const vuot = coDelta.filter((x) => Math.abs(x.delta!) >= nguong - 1e-9)
-  const lonNhat = coDelta.reduce<(typeof dong)[number] | undefined>((a, x) => (!a || Math.abs(x.delta!) > Math.abs(a.delta!) ? x : a), undefined)
-  const tk = (i: number) => {
-    const v = [...bang[i].values()].filter((x): x is number => x !== undefined)
-    return { max: v.length ? Math.max(...v.map(Math.abs)) : undefined, tb: v.length ? v.reduce((a, b) => a + b, 0) / v.length : undefined, n: v.length }
-  }
-  const MAU_DUONG = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]
-  const cfg = Object.fromEntries(chon.map((i, j) => [`l${i}`, { label: nhanLan(i), color: MAU_DUONG[j % 5] }])) satisfies ChartConfig
-  const duLieu = diem.map((p, j) => ({ stt: j + 1, nhan: p.nhan, ...Object.fromEntries(chon.map((i) => [`l${i}`, bang[i].get(p.key)])) }))
-  const diemXem = diem.find((p) => p.key === diemChon) ?? (lonNhat ? diem.find((p) => p.key === lonNhat.key) : diem[0])!
-  const xuHuong = lan.map((_, i) => ({ nam: nhanLan(i), v: bang[i].get(diemXem.key) }))
-  const tenDL = (ct ? DL_CT : DL_TT).find(([k]) => k === dl)![1]
+  const goc = hai?.[0] ?? dau, moi = hai?.[1] ?? cuoi
+  const dangNhieu = nhieu ?? lan.map((_, i) => i)
+  const tenDL = kq.daiLuong.find((x) => x.id === kq.dl)?.ten ?? ""
+  const cfg = Object.fromEntries(chon.map((i, j) => [`l${i}`, { label: lan[i].nhan, color: MAU_DUONG[j % 5] }])) satisfies ChartConfig
+  const duLieu = dong.map((p, j) => ({ stt: j + 1, nhan: p.nhan, ...Object.fromEntries(chon.map((i) => [`l${i}`, p.giaTri[i] ?? undefined])) }))
+  const diemXem = dong.find((p) => p.khoa === diemChon) ?? dong.find((p) => p.khoa === kq.lonNhat?.khoa) ?? dong[0]
+  const xuHuong = lan.map((l, i) => ({ nam: l.nhan, v: diemXem?.giaTri[i] ?? undefined }))
   return (
     <div className="flex flex-col gap-4">
       <Card size="sm">
@@ -412,15 +373,15 @@ export function SoSanh({ d }: { d: Dong }) {
           </Field>
           {che === "hai" ? (<>
             <Field className="w-auto"><FieldLabel>Lần gốc</FieldLabel>
-              <NativeSelect value={String(goc)} onChange={(e) => setGoc(Number(e.target.value))}>{lan.map((_, i) => <NativeSelectOption key={i} value={String(i)}>{nhanLan(i)}</NativeSelectOption>)}</NativeSelect></Field>
+              <NativeSelect value={String(goc)} onChange={(e) => setHai([Number(e.target.value), moi])}>{lan.map((l, i) => <NativeSelectOption key={l.id} value={String(i)}>{l.nhan}</NativeSelectOption>)}</NativeSelect></Field>
             <Field className="w-auto"><FieldLabel>So với lần</FieldLabel>
-              <NativeSelect value={String(moi)} onChange={(e) => setMoi(Number(e.target.value))}>{lan.map((_, i) => <NativeSelectOption key={i} value={String(i)}>{nhanLan(i)}</NativeSelectOption>)}</NativeSelect></Field>
+              <NativeSelect value={String(moi)} onChange={(e) => setHai([goc, Number(e.target.value)])}>{lan.map((l, i) => <NativeSelectOption key={l.id} value={String(i)}>{l.nhan}</NativeSelectOption>)}</NativeSelect></Field>
           </>) : (
-            <Field className="w-auto"><FieldLabel>Các lần đưa vào so sánh</FieldLabel>
+            <Field className="w-auto"><FieldLabel>Các lần đưa vào so sánh (ít nhất 2)</FieldLabel>
               <div className="flex h-9 flex-wrap items-center gap-4">
-                {lan.map((_, i) => (
-                  <label key={i} className="flex items-center gap-1.5 text-sm">
-                    <Checkbox checked={chonNhieu.includes(i)} onCheckedChange={(c) => setChonNhieu(c ? [...chonNhieu, i] : chonNhieu.length > 2 ? chonNhieu.filter((x) => x !== i) : chonNhieu)} />{nhanLan(i)}
+                {lan.map((l, i) => (
+                  <label key={l.id} className="flex items-center gap-1.5 text-sm">
+                    <Checkbox checked={dangNhieu.includes(i)} onCheckedChange={(c) => setNhieu(c ? [...dangNhieu, i] : dangNhieu.length > 2 ? dangNhieu.filter((x) => x !== i) : dangNhieu)} />{l.nhan}
                   </label>
                 ))}
               </div>
@@ -428,20 +389,20 @@ export function SoSanh({ d }: { d: Dong }) {
           )}
           {!ct && (
             <Field className="w-auto"><FieldLabel>Cuộn</FieldLabel>
-              <NativeSelect value={cuon} onChange={(e) => setCuon(e.target.value)}>{cacCuon.map((c) => <NativeSelectOption key={c} value={c}>{c}</NativeSelectOption>)}</NativeSelect></Field>
+              <NativeSelect value={kq.cuonChon ?? ""} onChange={(e) => setCuon(e.target.value)}>{kq.cuon.map((c) => <NativeSelectOption key={c.id} value={c.id}>{c.ten}</NativeSelectOption>)}</NativeSelect></Field>
           )}
           <Field className="w-auto"><FieldLabel>Đại lượng</FieldLabel>
-            <NativeSelect value={dl} onChange={(e) => setDl(e.target.value)}>{(ct ? DL_CT : DL_TT).map(([k, n]) => <NativeSelectOption key={k} value={k}>{n}</NativeSelectOption>)}</NativeSelect></Field>
+            <NativeSelect value={kq.dl} onChange={(e) => setDl(e.target.value)}>{kq.daiLuong.map((x) => <NativeSelectOption key={x.id} value={x.id}>{x.ten}</NativeSelectOption>)}</NativeSelect></Field>
         </CardContent>
       </Card>
 
       <div className="grid gap-3 @3xl/main:grid-cols-4">
-        {chon.map((i) => { const t = tk(i); return (
-          <Card key={i} size="sm"><CardHeader><CardDescription>Năm {nhanLan(i)} · lớn nhất (trị tuyệt đối)</CardDescription><CardTitle className="text-2xl tabular-nums">{ghiSo(t.max)}</CardTitle></CardHeader>
+        {kq.tomTat!.map((t) => (
+          <Card key={t.lan} size="sm"><CardHeader><CardDescription>Năm {lan[t.lan].nhan} · lớn nhất (trị tuyệt đối)</CardDescription><CardTitle className="text-2xl tabular-nums">{ghiSo(t.max)}</CardTitle></CardHeader>
             <CardContent className="text-muted-foreground text-xs">Trung bình {ghiSo(t.tb, true)} · {t.n} điểm có số liệu</CardContent></Card>
-        ) })}
-        <Card size="sm"><CardHeader><CardDescription>Điểm thay đổi từ {ghiSo(nguong).replace(/0+$/, "").replace(/,$/, "")} trở lên ({nhanLan(dau)} → {nhanLan(cuoi)})</CardDescription><CardTitle className="text-2xl tabular-nums">{vuot.length} / {coDelta.length}</CardTitle></CardHeader>
-          <CardContent className="text-muted-foreground text-xs">{lonNhat ? `Nhiều nhất: ${lonNhat.nhan}, ${ghiSo(lonNhat.delta, true)}` : "Không có điểm chung"}</CardContent></Card>
+        ))}
+        <Card size="sm"><CardHeader><CardDescription>Điểm thay đổi từ {String(kq.nguong).replace(".", ",")} trở lên ({lan[dau].nhan} → {lan[cuoi].nhan})</CardDescription><CardTitle className="text-2xl tabular-nums">{kq.soVuot} / {kq.soCoChenh}</CardTitle></CardHeader>
+          <CardContent className="text-muted-foreground text-xs">{kq.lonNhat ? `Nhiều nhất: ${kq.lonNhat.nhan}, ${ghiSo(kq.lonNhat.chenh, true)}` : "Không có điểm chung"}</CardContent></Card>
       </div>
 
       <Card size="sm">
@@ -463,21 +424,21 @@ export function SoSanh({ d }: { d: Dong }) {
       <div className="grid items-start gap-4 @5xl/main:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card size="sm">
           <CardHeader><CardTitle>Bảng so sánh tại cùng điểm đo</CardTitle>
-            <CardDescription>Chênh lệch = {nhanLan(cuoi)} trừ {nhanLan(dau)}. Ô vàng: thay đổi từ ngưỡng trở lên (đặt trong Cài đặt). Bấm một dòng để xem xu hướng.</CardDescription></CardHeader>
+            <CardDescription>Chênh lệch = {lan[cuoi].nhan} trừ {lan[dau].nhan}. Ô vàng: thay đổi từ ngưỡng trở lên (đặt trong Cài đặt). Bấm một dòng để xem xu hướng.</CardDescription></CardHeader>
           <CardContent className="max-h-[480px] overflow-y-auto">
             <Table>
               <TableHeader><TableRow>
                 <TableHead>#</TableHead><TableHead>Điểm đo</TableHead>
-                {chon.map((i) => <TableHead key={i} className="text-right">{nhanLan(i)}</TableHead>)}
+                {chon.map((i) => <TableHead key={i} className="text-right">{lan[i].nhan}</TableHead>)}
                 <TableHead className="text-right">Chênh lệch</TableHead>
               </TableRow></TableHeader>
               <TableBody>
                 {dong.map((p, j) => (
-                  <TableRow key={p.key} className="cursor-pointer" data-state={p.key === diemXem.key ? "selected" : undefined} onClick={() => setDiemChon(p.key)}>
+                  <TableRow key={p.khoa} className="cursor-pointer" data-state={p.khoa === diemXem?.khoa ? "selected" : undefined} onClick={() => setDiemChon(p.khoa)}>
                     <TableCell className="text-muted-foreground">{j + 1}</TableCell><TableCell>{p.nhan}</TableCell>
-                    {chon.map((i) => <TableCell key={i} className="text-right tabular-nums">{ghiSo(bang[i].get(p.key))}</TableCell>)}
+                    {chon.map((i) => <TableCell key={i} className="text-right tabular-nums">{ghiSo(p.giaTri[i])}</TableCell>)}
                     <TableCell className="text-right tabular-nums">
-                      {p.delta !== undefined && Math.abs(p.delta) >= nguong - 1e-9 ? <Badge className="bg-amber-100 text-amber-900">{ghiSo(p.delta, true)}</Badge> : <span className="font-medium">{ghiSo(p.delta, true)}</span>}
+                      {p.vuot ? <Badge className="bg-amber-100 text-amber-900">{ghiSo(p.chenh, true)}</Badge> : <span className="font-medium">{ghiSo(p.chenh, true)}</span>}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -486,7 +447,7 @@ export function SoSanh({ d }: { d: Dong }) {
           </CardContent>
         </Card>
         <Card size="sm">
-          <CardHeader><CardTitle>Xu hướng một điểm qua mọi lần</CardTitle><CardDescription>{diemXem.nhan} · {tenDL}</CardDescription></CardHeader>
+          <CardHeader><CardTitle>Xu hướng một điểm qua mọi lần</CardTitle><CardDescription>{diemXem?.nhan} · {tenDL}</CardDescription></CardHeader>
           <CardContent>
             <ChartContainer config={{ v: { label: tenDL, color: "var(--chart-1)" } }} className="h-52 w-full">
               <LineChart data={xuHuong} margin={{ left: 8, right: 16, top: 8 }}>
@@ -498,8 +459,8 @@ export function SoSanh({ d }: { d: Dong }) {
               </LineChart>
             </ChartContainer>
             <p className="text-muted-foreground mt-2 text-xs">
-              {ct ? "Ghép điểm theo Pha + %In + cos. Giấy 2024 ghi \"Wh, Varh, Wh (2), Varh (2)\" được hiểu là Giao, Nhận như biên bản 2026." : "Ghép điểm theo Cuộn + % dung lượng + mức. Dung lượng quy về %: 30 VA = 100 %, 7,5 VA = 25 %."}
-              {" "}Chỉ so các lần của thiết bị số chế tạo {d.soCheTao}; thiết bị đã thay xem ở Lịch sử thay thế.
+              {ct ? "Ghép điểm theo Pha + %In + cos; dòng Umax/Umin ghép riêng. Giấy 2024 ghi \"Wh, Varh, Wh (2), Varh (2)\" được hiểu là Giao, Nhận như biên bản 2026." : "Ghép điểm theo Cuộn + % dung lượng + mức. Dung lượng quy về % theo dung lượng lớn nhất của cuộn: 30 VA = 100 %, 7,5 VA = 25 %."}
+              {" "}Chỉ so các lần của thiết bị số chế tạo {kq.soThietBi}; thiết bị đã thay xem ở Lịch sử thay thế.
             </p>
           </CardContent>
         </Card>

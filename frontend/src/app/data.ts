@@ -139,3 +139,27 @@ async function taiVe(url: string, init?: RequestInit) {
 }
 export const xuatBaoCao = () => taiVe("/api/xuat/bao-cao")
 export const xuatTheoLoc = (ids: string[]) => taiVe("/api/xuat/theo-loc", { method: "POST", headers: JSON_H, body: JSON.stringify({ ids }) })
+
+// ---------- So sánh qua các năm ----------
+export type KetQuaSoSanh = {
+  lan: { id: number; nhan: string; nguon: string }[]
+  daiLuong: { id: string; ten: string }[]
+  cuon: { id: string; ten: string }[]
+  soThietBi?: string
+  du: boolean
+  chon?: number[]; dl?: string; cuonChon?: string; nguong?: number
+  dong?: { khoa: string; nhan: string; giaTri: (number | null)[]; chenh: number | null; vuot: boolean }[]
+  tomTat?: { lan: number; max: number | null; tb: number | null; n: number }[]
+  soVuot?: number; soCoChenh?: number
+  lonNhat?: { nhan: string; chenh: number; khoa: string } | null
+}
+export const laySoSanh = (id: string, q: { chon?: number[]; dl?: string; cuon?: string }) => {
+  const p = new URLSearchParams()
+  if (q.chon?.length) p.set("chon", q.chon.join(","))
+  if (q.dl) p.set("dl", q.dl)
+  if (q.cuon) p.set("cuon", q.cuon)
+  return fetch(`/api/vi-tri/${encodeURIComponent(id)}/so-sanh?${p}`).then(async (r) => {
+    if (!r.ok) throw new Error(r.status === 404 ? "Không tìm thấy vị trí này" : `Không tính được so sánh (mã ${r.status}).`)
+    return (await r.json()) as KetQuaSoSanh
+  }, () => { throw new Error("Không kết nối được tới ứng dụng. Kiểm tra ứng dụng còn đang chạy không.") })
+}

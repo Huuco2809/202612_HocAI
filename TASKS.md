@@ -22,4 +22,7 @@
 - [x] Xuất Excel đúng mẫu 3 sheet và theo bộ lọc (F12)
 - [x] Giao diện: ô đếm và nhãn theo cài đặt, tìm theo số GCN/tem mọi lần, nút xuất, hộp Cài đặt (F10, F11, F12, F13)
 - [x] Build, chạy cả ứng dụng, kiểm tra C11, C13
-## GĐ4. So sánh sai số qua các năm — chưa làm
+## GĐ4. So sánh sai số qua các năm — xong
+- [x] Tính so sánh ở máy chủ: ghép điểm công tơ (Pha + %In + cos, Umax/Umin riêng), TU/TI (cuộn + % dung lượng + mức), tóm tắt, chênh lệch, ngưỡng theo Cài đặt (F14)
+- [x] Thẻ So sánh qua các năm lấy kết quả từ máy chủ: Hai lần / Nhiều lần, biểu đồ, bảng, xu hướng một điểm (F9, F14)
+- [x] Kiểm tra C12, C15 bằng biên bản 2026 thật của công tơ 20017051 và dữ liệu thử; C14 cần AI đọc thật cả thư mục

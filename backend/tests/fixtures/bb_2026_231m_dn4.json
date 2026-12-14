@@ -1,0 +1,469 @@
+{
+ "giay": [
+  {
+   "loai_giay": "Biên bản kiểm định",
+   "mo_ta": "Biên bản kiểm định công tơ",
+   "trang_dau": 1,
+   "trang_cuoi": 2,
+   "loai_thiet_bi": "Công tơ",
+   "so_gcn": null,
+   "so_gcn_trang_kq": null,
+   "so_che_tao": "20017051",
+   "so_san_xuat_trang_kq": null,
+   "kieu": "PB3KAGGHT-5",
+   "nha_san_xuat": "Elster A1700 - UK",
+   "nam_san_xuat": "2020",
+   "ty_so": null,
+   "cap_chinh_xac": "0,2s (Wh) – 2.0 (varh)",
+   "dung_luong": null,
+   "noi_su_dung": "NMTĐ Đồng Nai 4 – Tổng 231M",
+   "don_vi_kiem_dinh": "Công ty Thí nghiệm điện Miền Nam",
+   "phuong_phap": "ĐLVN 39:2019",
+   "ngay_thuc_hien": "03/04/2026",
+   "ngay_cap": null,
+   "hieu_luc_den": null,
+   "ket_luan": "Đạt",
+   "ket_luan_nguyen_van": "Đạt yêu cầu kỹ thuật đo lường.",
+   "so_tem": "VN/N508 – A03234",
+   "thong_tin_them": [
+    {
+     "ten": "Điện áp",
+     "gia_tri": "3x63.5/110 V"
+    },
+    {
+     "ten": "Dòng điện",
+     "gia_tri": "3x1(1.2) A"
+    },
+    {
+     "ten": "Tỉ số cài đặt TU",
+     "gia_tri": "220000/110"
+    },
+    {
+     "ten": "Tỉ số cài đặt TI",
+     "gia_tri": "600/1"
+    },
+    {
+     "ten": "Hệ số nhân",
+     "gia_tri": "x1M(Wh-Varh)"
+    },
+    {
+     "ten": "Số lần lập trình",
+     "gia_tri": "26"
+    },
+    {
+     "ten": "Ngày lập trình",
+     "gia_tri": "27/10/2021"
+    }
+   ],
+   "hang_muc": [
+    {
+     "ten": "Kiểm tra bên ngoài",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra khả năng hiển thị",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra độ bền cách điện",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra khả năng làm việc",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra không tải",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra thanh ghi công suất cực đại",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra ngưỡng độ nhạy",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra khả năng chuyển mạch thời gian",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra thanh ghi điện năng",
+     "ket_qua": "Đạt"
+    },
+    {
+     "ten": "Kiểm tra độ trôi của đồng hồ thời gian",
+     "ket_qua": "Đạt"
+    }
+   ],
+   "sai_so_cong_to": [
+    {
+     "stt": 1,
+     "dien_ap": null,
+     "tai": "Imax",
+     "pha": "ABC",
+     "cos": "1",
+     "giao_wh": "-0.02",
+     "giao_varh": "-0.06",
+     "nhan_wh": "-0.07",
+     "nhan_varh": "-0.06"
+    },
+    {
+     "stt": 2,
+     "dien_ap": null,
+     "tai": "100",
+     "pha": "ABC",
+     "cos": "1",
+     "giao_wh": "-0.02",
+     "giao_varh": "-0.05",
+     "nhan_wh": "-0.06",
+     "nhan_varh": "-0.07"
+    },
+    {
+     "stt": 3,
+     "dien_ap": null,
+     "tai": "100",
+     "pha": "ABC",
+     "cos": "0,5L",
+     "giao_wh": "0.07",
+     "giao_varh": "-0.20",
+     "nhan_wh": "0.03",
+     "nhan_varh": "-0.20"
+    },
+    {
+     "stt": 4,
+     "dien_ap": null,
+     "tai": "100",
+     "pha": "ABC",
+     "cos": "0,8C",
+     "giao_wh": "-0.06",
+     "giao_varh": "-0.03",
+     "nhan_wh": "-0.10",
+     "nhan_varh": "-0.05"
+    },
+    {
+     "stt": 5,
+     "dien_ap": null,
+     "tai": "50",
+     "pha": "ABC",
+     "cos": "1",
+     "giao_wh": "-0.05",
+     "giao_varh": "-0.07",
+     "nhan_wh": "-0.07",
+     "nhan_varh": "-0.08"
+    },
+    {
+     "stt": 6,
+     "dien_ap": null,
+     "tai": "50",
+     "pha": "ABC",
+     "cos": "0,5L",
+     "giao_wh": "0.04",
+     "giao_varh": "-0.21",
+     "nhan_wh": "0.02",
+     "nhan_varh": "-0.23"
+    },
+    {
+     "stt": 7,
+     "dien_ap": null,
+     "tai": "50",
+     "pha": "ABC",
+     "cos": "0,8C",
+     "giao_wh": "-0.12",
+     "giao_varh": "-0.04",
+     "nhan_wh": "-0.12",
+     "nhan_varh": "-0.07"
+    },
+    {
+     "stt": 8,
+     "dien_ap": null,
+     "tai": "10",
+     "pha": "ABC",
+     "cos": "1",
+     "giao_wh": "-0.05",
+     "giao_varh": "-0.06",
+     "nhan_wh": "-0.06",
+     "nhan_varh": "-0.09"
+    },
+    {
+     "stt": 9,
+     "dien_ap": null,
+     "tai": "10",
+     "pha": "ABC",
+     "cos": "0,5L",
+     "giao_wh": "0.02",
+     "giao_varh": "-0.14",
+     "nhan_wh": "0.02",
+     "nhan_varh": "-0.19"
+    },
+    {
+     "stt": 10,
+     "dien_ap": null,
+     "tai": "10",
+     "pha": "ABC",
+     "cos": "0,8C",
+     "giao_wh": "-0.08",
+     "giao_varh": "-0.03",
+     "nhan_wh": "-0.08",
+     "nhan_varh": "-0.05"
+    },
+    {
+     "stt": 11,
+     "dien_ap": null,
+     "tai": "5",
+     "pha": "ABC",
+     "cos": "1",
+     "giao_wh": "-0.04",
+     "giao_varh": "-0.08",
+     "nhan_wh": "-0.07",
+     "nhan_varh": "-0.08"
+    },
+    {
+     "stt": 12,
+     "dien_ap": null,
+     "tai": "Imax",
+     "pha": "A",
+     "cos": "1",
+     "giao_wh": "-0.09",
+     "giao_varh": "-0.13",
+     "nhan_wh": "-0.13",
+     "nhan_varh": "-0.07"
+    },
+    {
+     "stt": 13,
+     "dien_ap": null,
+     "tai": "100",
+     "pha": "A",
+     "cos": "1",
+     "giao_wh": "-0.10",
+     "giao_varh": "-0.15",
+     "nhan_wh": "-0.10",
+     "nhan_varh": "-0.24"
+    },
+    {
+     "stt": 14,
+     "dien_ap": null,
+     "tai": "100",
+     "pha": "A",
+     "cos": "0,5L",
+     "giao_wh": "0.04",
+     "giao_varh": "-0.32",
+     "nhan_wh": "-0.03",
+     "nhan_varh": "-0.36"
+    },
+    {
+     "stt": 15,
+     "dien_ap": null,
+     "tai": "50",
+     "pha": "A",
+     "cos": "1",
+     "giao_wh": "-0.13",
+     "giao_varh": "-0.17",
+     "nhan_wh": "-0.15",
+     "nhan_varh": "-0.10"
+    },
+    {
+     "stt": 16,
+     "dien_ap": null,
+     "tai": "50",
+     "pha": "A",
+     "cos": "0,5L",
+     "giao_wh": "0.05",
+     "giao_varh": "-0.33",
+     "nhan_wh": "-0.04",
+     "nhan_varh": "-0.38"
+    },
+    {
+     "stt": 17,
+     "dien_ap": null,
+     "tai": "10",
+     "pha": "A",
+     "cos": "1",
+     "giao_wh": "-0.11",
+     "giao_varh": "-0.18",
+     "nhan_wh": "-0.16",
+     "nhan_varh": "-0.11"
+    },
+    {
+     "stt": 18,
+     "dien_ap": null,
+     "tai": "Imax",
+     "pha": "B",
+     "cos": "1",
+     "giao_wh": "0.04",
+     "giao_varh": "0.01",
+     "nhan_wh": "0.02",
+     "nhan_varh": "0.01"
+    },
+    {
+     "stt": 19,
+     "dien_ap": null,
+     "tai": "100",
+     "pha": "B",
+     "cos": "1",
+     "giao_wh": "0.04",
+     "giao_varh": "-0.01",
+     "nhan_wh": "0.00",
+     "nhan_varh": "-0.12"
+    },
+    {
+     "stt": 20,
+     "dien_ap": null,
+     "tai": "100",
+     "pha": "B",
+     "cos": "0,5L",
+     "giao_wh": "0.12",
+     "giao_varh": "-0.13",
+     "nhan_wh": "0.08",
+     "nhan_varh": "-0.14"
+    },
+    {
+     "stt": 21,
+     "dien_ap": null,
+     "tai": "50",
+     "pha": "B",
+     "cos": "1",
+     "giao_wh": "0.04",
+     "giao_varh": "-0.02",
+     "nhan_wh": "0.01",
+     "nhan_varh": "-0.06"
+    },
+    {
+     "stt": 22,
+     "dien_ap": null,
+     "tai": "50",
+     "pha": "B",
+     "cos": "0,5L",
+     "giao_wh": "0.13",
+     "giao_varh": "-0.11",
+     "nhan_wh": "0.06",
+     "nhan_varh": "-0.12"
+    },
+    {
+     "stt": 23,
+     "dien_ap": null,
+     "tai": "10",
+     "pha": "B",
+     "cos": "1",
+     "giao_wh": "0.07",
+     "giao_varh": "-0.01",
+     "nhan_wh": "0.03",
+     "nhan_varh": "-0.07"
+    },
+    {
+     "stt": 24,
+     "dien_ap": null,
+     "tai": "Imax",
+     "pha": "C",
+     "cos": "1",
+     "giao_wh": "-0.04",
+     "giao_varh": "-0.10",
+     "nhan_wh": "-0.07",
+     "nhan_varh": "-0.12"
+    },
+    {
+     "stt": 25,
+     "dien_ap": null,
+     "tai": "100",
+     "pha": "C",
+     "cos": "1",
+     "giao_wh": "-0.06",
+     "giao_varh": "-0.08",
+     "nhan_wh": "-0.11",
+     "nhan_varh": "-0.10"
+    },
+    {
+     "stt": 26,
+     "dien_ap": null,
+     "tai": "100",
+     "pha": "C",
+     "cos": "0,5L",
+     "giao_wh": "-0.01",
+     "giao_varh": "-0.15",
+     "nhan_wh": "-0.01",
+     "nhan_varh": "-0.28"
+    },
+    {
+     "stt": 27,
+     "dien_ap": null,
+     "tai": "50",
+     "pha": "C",
+     "cos": "1",
+     "giao_wh": "-0.09",
+     "giao_varh": "-0.11",
+     "nhan_wh": "-0.06",
+     "nhan_varh": "-0.14"
+    },
+    {
+     "stt": 28,
+     "dien_ap": null,
+     "tai": "50",
+     "pha": "C",
+     "cos": "0,5L",
+     "giao_wh": "-0.02",
+     "giao_varh": "-0.16",
+     "nhan_wh": "-0.02",
+     "nhan_varh": "-0.27"
+    },
+    {
+     "stt": 29,
+     "dien_ap": null,
+     "tai": "10",
+     "pha": "C",
+     "cos": "1",
+     "giao_wh": "-0.11",
+     "giao_varh": "-0.12",
+     "nhan_wh": "-0.08",
+     "nhan_varh": "-0.13"
+    },
+    {
+     "stt": 30,
+     "dien_ap": null,
+     "tai": "100",
+     "pha": "Umax",
+     "cos": "1",
+     "giao_wh": "/",
+     "giao_varh": "/",
+     "nhan_wh": "/",
+     "nhan_varh": "/"
+    },
+    {
+     "stt": 31,
+     "dien_ap": null,
+     "tai": "100",
+     "pha": "Umax",
+     "cos": "0,5L",
+     "giao_wh": "/",
+     "giao_varh": "/",
+     "nhan_wh": "/",
+     "nhan_varh": "/"
+    },
+    {
+     "stt": 32,
+     "dien_ap": null,
+     "tai": "100",
+     "pha": "Umin",
+     "cos": "1",
+     "giao_wh": "/",
+     "giao_varh": "/",
+     "nhan_wh": "/",
+     "nhan_varh": "/"
+    },
+    {
+     "stt": 33,
+     "dien_ap": null,
+     "tai": "100",
+     "pha": "Umin",
+     "cos": "0,5L",
+     "giao_wh": "/",
+     "giao_varh": "/",
+     "nhan_wh": "/",
+     "nhan_varh": "/"
+    }
+   ],
+   "sai_so_tu_ti": [],
+   "o_khong_chac": []
+  }
+ ]
+}

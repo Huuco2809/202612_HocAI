@@ -74,3 +74,14 @@ def xuat_theo_loc(body: dict = Body(...), db: Session = Depends(get_db)):
     cd = cai_dat.doc(db)
     ds = [v for v in _tat_ca(db) if v.id in ids]
     return _file(xuat_excel(ds, d, them_cot=True, sap_het=cd["sapHet"], gap=cd["gap"]), f"thiet-bi-theo-loc-{d:%Y%m%d}.xlsx")
+
+
+@router.get("/vi-tri/{id}/so-sanh")
+def so_sanh_cac_nam(id: str, chon: str | None = None, dl: str | None = None, cuon: str | None = None, db: Session = Depends(get_db)):
+    from app.so_sanh import so_sanh
+    v = db.get(ViTri, id)
+    if not v:
+        raise HTTPException(404, "Không tìm thấy vị trí này")
+    ids = [int(x) for x in (chon or "").split(",") if x.strip().isdigit()]
+    cd = cai_dat.doc(db)
+    return so_sanh(v, ids, dl, cuon, cd["nguongPct"], cd["nguongPhut"])
