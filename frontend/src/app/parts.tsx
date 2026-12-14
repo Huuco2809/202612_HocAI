@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
-import { FileDown, FileSpreadsheet, FileText, Filter, Search, Settings2 } from "lucide-react"
+import { Filter, Search, Settings2 } from "lucide-react"
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -16,7 +16,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { CHU_KY, conNgay, fmt, hanCua, NHOM, pdmHetHan, phieuMoi, thietBi, TRANG_THAI, trangThai, type LanKiemDinh, type Loai, type NhaMay, type ThietBi, type TrangThai } from "./mock"
+import { conNgay, fmt, hanCua, NHOM, pdmHetHan, TRANG_THAI, trangThai, type LanKiemDinh, type Loai, type NhaMay, type SuaTay, type ThietBi, type TrangThai } from "./data"
 import { setStore, suaTay, useStore } from "./store"
 
 // ---------- Nhãn ----------
@@ -47,23 +47,14 @@ export type BoLoc = { nhaMay: "" | NhaMay; tim: string; tt: "" | TrangThai; tinh
 export const boLocTrong: BoLoc = { nhaMay: "", tim: "", tt: "", tinhChat: "", loai: "" }
 export const TINH_CHAT = ["Chính", "Dự phòng 1", "Dự phòng 2", "Đầu cực", "Tự dùng"]
 
-/** Sổ hiện tại = sổ nạp sẵn + các phiếu đã cập nhật (theo thứ tự) + mục sửa tay */
-export function apSo(daCapNhat: string[], sua: Record<string, Partial<ThietBi>>): ThietBi[] {
-  let ds = thietBi
-  for (const id of daCapNhat) {
-    const p = phieuMoi.find((x) => x.id === id)!
-    ds = ds.map((t) => (t.id === p.viTri ? p.apDung(t) : t))
-  }
-  return ds.map((t) => (sua[t.id] ? { ...t, ...sua[t.id] } : t))
-}
 export const toDong = (t: ThietBi, sapHet: number, gap: number): Dong => {
   const h = hanCua(t)
   const ngay = h.ngay ? conNgay(h.ngay) : undefined
   return { ...t, han: h.ngay, hanNguon: h.nguon, ngay, tt: trangThai(ngay, sapHet, gap), khongDat: t.lichSu[0]?.ketLuan === "Không đạt", pdmHet: pdmHetHan(t) }
 }
 export function useTatCa(): Dong[] {
-  const { sapHet, gap, daCapNhat, suaTay: sua } = useStore()
-  return useMemo(() => apSo(daCapNhat.map((x) => x.id), sua).map((t) => toDong(t, sapHet, gap)), [sapHet, gap, daCapNhat, sua])
+  const { sapHet, gap, danhSach } = useStore()
+  return useMemo(() => danhSach.map((t) => toDong(t, sapHet, gap)), [sapHet, gap, danhSach])
 }
 
 export function useDanhSach(loc: BoLoc) {
@@ -72,7 +63,7 @@ export function useDanhSach(loc: BoLoc) {
   // Ô đếm tính theo mọi bộ lọc trừ trạng thái, để bấm vào là lọc đúng
   const coSo = tatCa.filter((d) =>
     (!loc.nhaMay || d.nhaMay === loc.nhaMay) && (!loc.loai || d.loai === loc.loai) && (!loc.tinhChat || d.tinhChat.includes(loc.tinhChat)) &&
-    (!q || [d.ten, d.soCheTao, d.lichSu[0]?.soTem ?? "", d.lichSu[0]?.soGcn ?? "", d.kieu].some((v) => v.toLowerCase().includes(q))))
+    (!q || [d.ten, d.soCheTao, d.lichSu[0]?.soTem, d.lichSu[0]?.soGcn, d.kieu].some((v) => (v ?? "").toLowerCase().includes(q))))
   const dem = Object.fromEntries(TRANG_THAI.map((s) => [s, coSo.filter((d) => d.tt === s).length])) as Record<TrangThai, number>
   const dong = coSo.filter((d) => !loc.tt || d.tt === loc.tt)
   const theoNhom = Object.fromEntries(NHOM.map((n) => [n, dong.filter((d) => d.loai === n)])) as Record<Loai, Dong[]>
@@ -93,7 +84,7 @@ export const gomBo = (ds: Dong[]): Bo[] => {
 /** Trạng thái xấu nhất của bộ (để hiện ở dòng bộ) */
 export const xauNhat = (ds: Dong[]) => ds.reduce((a, b) => (TRANG_THAI.indexOf(b.tt) < TRANG_THAI.indexOf(a.tt) ? b : a))
 
-export const moChiTiet = (id: string, the = "tt") => { setStore({ chon: id, the }); location.hash = "chi-tiet" }
+export const moChiTiet = (id: string, the = "tt") => { sessionStorage.setItem("chon", id); setStore({ chon: id, the }); location.hash = "chi-tiet" }
 
 /** Tóm tắt kết quả của một lần: kết luận, số hạng mục đạt, sai số lớn nhất */
 export function tomTat(k?: LanKiemDinh) {
@@ -187,18 +178,7 @@ export function HangLoc({ loc, setLoc, coLoai }: { loc: BoLoc; setLoc: (l: BoLoc
   )
 }
 
-// ---------- Xuất, cài đặt ----------
-export function NutXuat({ soDong }: { soDong: number }) {
-  return (
-    <>
-      <Button variant="outline" onClick={() => toast.info("Minh họa: xuất 'Bảng tổng hợp kết quả thống kê, rà soát…' đúng mẫu, 3 sheet Công tơ, TU, TI, mục I. Đồng Nai 3 và II. Đồng Nai 4")}>
-        <FileSpreadsheet /> Xuất báo cáo đúng mẫu
-      </Button>
-      <Button variant="outline" onClick={() => toast.info(`Minh họa: xuất ${soDong} thiết bị đang hiện ra Excel`)}><FileDown /> Xuất theo bộ lọc</Button>
-    </>
-  )
-}
-
+// ---------- Cài đặt ----------
 export function NutCaiDat() {
   const { sapHet, gap } = useStore()
   const [a, setA] = useState(String(sapHet))
@@ -329,7 +309,6 @@ export function SoSanh({ d }: { d: Dong }) {
     return (
       <p className="text-muted-foreground text-sm">
         Cần ít nhất 2 lần kiểm định có bảng sai số. Hiện có {lan.length} lần. Đẩy thêm giấy hoặc biên bản các năm trước (ví dụ 2020, 2021) để so sánh.
-        (Bản mẫu: xem công tơ 231M – Đồng Nai 4, có 2021 thử, 2024 và 2026.)
       </p>
     )
   const nhanLan = (i: number) => {
@@ -501,11 +480,6 @@ export function ChiTiet({ d }: { d: Dong }) {
         <CacNhan d={d} />
         <span className="ml-auto" />
         <NutSua d={d} />
-        {k?.file && (
-          <Button variant="outline" onClick={() => toast.info(`Minh họa: mở "${k.file}"${k.trang ? ` tại trang ${k.trang.split("–")[0]}` : ""}`)}>
-            <FileText /> Mở file gốc
-          </Button>
-        )}
       </div>
       {d.canXem && <p className="text-sm"><NhanCanXem /> {d.canXem}</p>}
       <Tabs value={the} onValueChange={setThe}>
@@ -530,7 +504,7 @@ export function ChiTiet({ d }: { d: Dong }) {
               <CardContent>
                 <Muc nhan="Hạn kiểm định" gt={d.han ? `${fmt(d.han)} (${chuConLai(d.ngay)})` : "Chưa có"} /><Muc nhan="Nguồn của hạn" gt={d.hanNguon} />
                 <Muc nhan="Ngày kiểm định gần nhất" gt={fmt(d.lichSu[0]?.ngayThucHien)} /><Muc nhan="Số tem kiểm định" gt={d.lichSu[0]?.soTem} />
-                <Muc nhan={`Kế hoạch kiểm định (hạn + ${CHU_KY[d.loai]} năm)`} gt={fmt(d.keHoach)} />
+                <Muc nhan="Kế hoạch kiểm định" gt={fmt(d.keHoach)} />
                 <Muc nhan="Hạn phê duyệt mẫu" gt={d.pdm ? `${fmt(d.pdm)}${d.pdmHet ? " (đã hết hạn)" : ""}` : undefined} /><Muc nhan="Số QĐ phê duyệt mẫu" gt={d.soQdPdm} /><Muc nhan="Kế hoạch phê duyệt mẫu" gt={d.keHoachPdm} />
               </CardContent>
             </Card>
@@ -586,13 +560,22 @@ export function ChiTiet({ d }: { d: Dong }) {
 }
 
 // ---------- Sửa các mục không có trên giấy ----------
-const MUC_SUA: [keyof ThietBi, string][] = [["heSoNhan", "Hệ số nhân"], ["ct", "CT ratio"], ["pt", "PT ratio"], ["pdm", "Hạn phê duyệt mẫu (dd/mm/yyyy, \"Không\" hoặc \"Được miễn\")"], ["soQdPdm", "Số QĐ phê duyệt mẫu"], ["keHoachPdm", "Kế hoạch phê duyệt mẫu"]]
+const MUC_SUA: [keyof SuaTay, string][] = [["heSoNhan", "Hệ số nhân"], ["ct", "CT ratio"], ["pt", "PT ratio"], ["pdm", "Hạn phê duyệt mẫu (dd/mm/yyyy, \"Không\" hoặc \"Được miễn\")"], ["soQdPdm", "Số QĐ phê duyệt mẫu"], ["keHoachPdm", "Kế hoạch phê duyệt mẫu"]]
 export function NutSua({ d }: { d: Dong }) {
   const [mo, setMo] = useState(false)
+  const [dangLuu, setDangLuu] = useState(false)
+  const [loi, setLoi] = useState("")
   const muc = MUC_SUA.filter(([k]) => d.loai === "Công tơ" || !["heSoNhan", "ct", "pt"].includes(k))
   const [v, setV] = useState<Record<string, string>>({})
+  const luu = async () => {
+    setDangLuu(true); setLoi("")
+    try {
+      await suaTay(d.id, Object.fromEntries(muc.map(([k]) => [k, v[k]?.trim() || null])))
+      setMo(false); toast.success("Đã lưu")
+    } catch (e) { setLoi((e as Error).message) } finally { setDangLuu(false) }
+  }
   return (
-    <Dialog open={mo} onOpenChange={(x) => { setMo(x); if (x) setV(Object.fromEntries(muc.map(([k]) => [k, String(d[k] ?? "")]))) }}>
+    <Dialog open={mo} onOpenChange={(x) => { setMo(x); setLoi(""); if (x) setV(Object.fromEntries(muc.map(([k]) => [k, String(d[k] ?? "")]))) }}>
       <DialogTrigger asChild><Button variant="outline">Sửa</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -601,11 +584,12 @@ export function NutSua({ d }: { d: Dong }) {
         </DialogHeader>
         <FieldGroup>
           {muc.map(([k, nhan]) => (
-            <Field key={k}><FieldLabel>{nhan}</FieldLabel><Input value={v[k] ?? ""} onChange={(e) => setV({ ...v, [k]: e.target.value })} /></Field>
+            <Field key={k}><FieldLabel htmlFor={`sua-${k}`}>{nhan}</FieldLabel><Input id={`sua-${k}`} value={v[k] ?? ""} onChange={(e) => setV({ ...v, [k]: e.target.value })} /></Field>
           ))}
+          {loi && <FieldDescription className="text-destructive">{loi}</FieldDescription>}
         </FieldGroup>
         <DialogFooter>
-          <Button onClick={() => { suaTay(d.id, Object.fromEntries(muc.map(([k]) => [k, v[k] || undefined])) as Partial<ThietBi>); setMo(false); toast.success("Đã lưu") }}>Lưu</Button>
+          <Button disabled={dangLuu} onClick={luu}>{dangLuu ? "Đang lưu…" : "Lưu"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
