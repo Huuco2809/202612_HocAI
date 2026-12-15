@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Toaster } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar"
+import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { go, type AppConfig } from "./types"
@@ -40,13 +40,6 @@ const NEN_DAU_TRANG: React.CSSProperties = {
   backgroundRepeat: "no-repeat",
   backgroundSize: "auto, auto, auto, auto, auto, auto, 100% 100%, auto, auto",
   backgroundPosition: "0 0, right 0 bottom 0, left 470px bottom 0, left 545px bottom 0, right 470px bottom 0, right 400px bottom 0, 0 0, 0 0, 0 0",
-}
-
-/** Nút đóng/mở menu: nằm ngay trên mục đầu tiên của menu; menu đã đóng (hoặc màn hình nhỏ) thì hiện ở đầu nội dung để còn mở lại được */
-function NutMenu({ trongMenu }: { trongMenu: boolean }) {
-  const { open, isMobile } = useSidebar()
-  const hienTrongMenu = open && !isMobile
-  return hienTrongMenu === trongMenu ? <SidebarTrigger /> : null
 }
 
 // Khung trang dùng chung: không chứa nghiệp vụ. Nội dung khai báo trong src/app/config.tsx
@@ -106,7 +99,6 @@ export function AppShell({ config }: { config: AppConfig }) {
           <div className="flex min-h-0 flex-1">
             <Sidebar className={config.topBar ? "top-(--header-height) h-[calc(100svh-var(--header-height))]!" : ""}>
               {!config.topBar && <SidebarHeader className="p-3">{brand}</SidebarHeader>}
-              {config.topBar && <div className="flex justify-end px-3 pt-4 pb-1"><NutMenu trongMenu /></div>}
               <SidebarContent>
                 <SidebarGroup><SidebarGroupContent><SidebarMenu>
                   {menu.map((s) => (
@@ -116,7 +108,7 @@ export function AppShell({ config }: { config: AppConfig }) {
               </SidebarContent>
             </Sidebar>
             <SidebarInset>
-              <div className="flex min-h-14 flex-wrap items-center gap-3 border-b px-4 py-2 lg:px-6">{config.topBar ? <NutMenu trongMenu={false} /> : <SidebarTrigger />}<h1 className="font-medium">{screen.label}</h1>{config.topBar?.sub && <div className="ml-auto"><config.topBar.sub /></div>}{switcher}</div>
+              <div className="flex min-h-14 flex-wrap items-center gap-3 border-b px-4 py-2 lg:px-6"><SidebarTrigger /><h1 className="font-medium">{screen.label}</h1>{config.topBar?.sub && <div className="ml-auto"><config.topBar.sub /></div>}{switcher}</div>
               {body}
             </SidebarInset>
           </div>
