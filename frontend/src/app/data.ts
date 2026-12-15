@@ -180,3 +180,9 @@ export const doiMatKhau = (matKhauCu: string, matKhauMoi: string) => goi<Nguoi>(
 export const layNguoiDung = () => goi<Nguoi[]>("/api/nguoi-dung")
 export const themNguoiDung = (v: { tenDangNhap: string; hoTen: string; vaiTro: VaiTro; matKhau: string }) => goi<Nguoi>("/api/nguoi-dung", { method: "POST", headers: JSON_H, body: JSON.stringify(v) })
 export const suaNguoiDung = (id: number, v: { hoTen?: string; vaiTro?: VaiTro; khoa?: boolean; matKhauMoi?: string }) => goi<Nguoi>(`/api/nguoi-dung/${id}`, { method: "PATCH", headers: JSON_H, body: JSON.stringify(v) })
+
+// ---------- Chatbot ----------
+export type TinChat = { id: number; vai: "user" | "assistant"; noiDung: string; luc: string }
+export const layLichSuChat = () => goi<TinChat[]>("/api/chat")
+export const guiCauHoiChat = (noiDung: string) => goi<{ cauHoi: TinChat; traLoi: TinChat }>("/api/chat", { method: "POST", headers: JSON_H, body: JSON.stringify({ noiDung }) })
+export const xoaChat = () => goi<{ ok: boolean }>("/api/chat", { method: "DELETE" })

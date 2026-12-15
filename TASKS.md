@@ -33,6 +33,6 @@
 - [ ] Người dùng duyệt đặc tả mới và thử đăng nhập thật bằng cả 3 vai trò
 
 ## GĐ6. Chatbot hỏi đáp — đang làm
-- [ ] Máy chủ: bảng lưu tin nhắn theo tài khoản, công cụ tra sổ chỉ đọc, gọi AI, API chat (C19, C20)
-- [ ] Giao diện: nút nổi, khung chat, tải lịch sử, nút Xóa
+- [x] Máy chủ: bảng lưu tin nhắn theo tài khoản, công cụ tra sổ chỉ đọc, gọi AI, API chat (C19, C20)
+- [x] Giao diện: nút nổi, khung chat, tải lịch sử, nút Xóa
 - [ ] Người dùng thử hỏi thật bằng khóa AI
