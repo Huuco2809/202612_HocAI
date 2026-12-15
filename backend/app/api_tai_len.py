@@ -1,3 +1,4 @@
+import hashlib
 import os
 import re
 import uuid
@@ -20,6 +21,25 @@ from app.xu_ly import CHO_XEM, BO_QUA, KHAC, LoiThaoTac, duyet_phieu, hoan_tac, 
 router = APIRouter(prefix="/api", dependencies=[Depends(can_dang_nhap)])
 DOC_DUOC = {".pdf", ".docx", ".doc"}
 BO_QUA_TEN = {"thumbs.db", "desktop.ini", ".ds_store"}
+TOI_DA_MB = int(os.getenv("TOI_DA_MB_FILE") or 100)  # mỗi file tối đa bao nhiêu MB
+DA_DOC = ("Xong", "Chờ đọc", "Đang đọc")  # file cùng nội dung ở các trạng thái này thì không đọc lại
+
+
+async def _luu_file(up: UploadFile, dich: Path) -> tuple[str, int, bool]:
+    """Ghi từng khúc xuống đĩa (không nạp cả file vào bộ nhớ), tính mã băm. Quá dài thì dừng và xóa phần đã ghi."""
+    h, n = hashlib.sha256(), 0
+    qua_dai = False
+    with dich.open("wb") as out:
+        while khuc := await up.read(1 << 20):
+            n += len(khuc)
+            if n > TOI_DA_MB * 1024 * 1024:
+                qua_dai = True
+                break
+            h.update(khuc)
+            out.write(khuc)
+    if qua_dai:
+        dich.unlink(missing_ok=True)
+    return h.hexdigest(), n, qua_dai
 
 
 def file_ra(f: FileTaiLen) -> dict:
@@ -59,23 +79,33 @@ async def tai_len(files: list[UploadFile] = File(...), duong_dan: list[str] = Fo
     dot = uuid.uuid4().hex[:12]
     thu_muc = thu_muc_file() / dot
     thu_muc.mkdir(parents=True, exist_ok=True)
-    nhan = 0
+    nhan = trung = 0
     for i, up in enumerate(files):
         ten = (duong_dan[i] if i < len(duong_dan) and duong_dan[i] else up.filename or "file").replace("\\", "/")
         if Path(ten).name.lower() in BO_QUA_TEN:
             continue
         dich = thu_muc / f"{i:03d}_{_ten_an_toan(ten)}"
-        dich.write_bytes(await up.read())
+        ma, kich_thuoc, qua_dai = await _luu_file(up, dich)
         doc_duoc = Path(ten).suffix.lower() in DOC_DUOC
+        trang_thai, loi = ("Chờ đọc", None) if doc_duoc else ("Không đọc", "Chỉ đọc được file PDF hoặc Word (.docx).")
+        if qua_dai:
+            trang_thai, loi = "Không đọc", f"File quá lớn (tối đa {TOI_DA_MB} MB). Hãy tách nhỏ file rồi đẩy lại."
+        elif doc_duoc:
+            cu = db.scalar(select(FileTaiLen).where(FileTaiLen.ma_bam == ma, FileTaiLen.trang_thai.in_(DA_DOC)).order_by(FileTaiLen.id))
+            if cu:
+                trang_thai = "Đã đọc rồi"
+                loi = (f"Giống file \"{cu.ten}\" đã đẩy lúc {cu.luc:%d/%m/%Y %H:%M}, nên không đọc lại để khỏi tốn phí AI. "
+                       "Bấm Đọc lại nếu vẫn muốn đọc.")
+                trung += 1
         db.add(FileTaiLen(dot=dot, ten=ten, duong_dan=str(dich), luc=datetime.now(), nguoi=me.ten_dang_nhap,
-                          trang_thai="Chờ đọc" if doc_duoc else "Không đọc",
-                          loi=None if doc_duoc else "Chỉ đọc được file PDF hoặc Word (.docx)."))
+                          trang_thai=trang_thai, loi=loi, ma_bam=None if qua_dai else ma))
+        db.flush()
         nhan += 1
     if not nhan:
         raise HTTPException(400, "Không có file nào để đọc.")
     db.commit()
     bao_co_viec()
-    return {"dot": dot}
+    return {"dot": dot, "trung": trung}
 
 
 @router.get("/tai-len")
@@ -159,8 +189,8 @@ def _file(db: Session, id: int) -> FileTaiLen:
 @router.post("/file/{id}/doc-lai")
 def doc_lai(id: int, db: Session = Depends(get_db), _=Depends(can_ky_thuat)):
     f = _file(db, id)
-    if f.trang_thai != "Lỗi":
-        raise HTTPException(400, "Chỉ đọc lại được file bị lỗi.")
+    if f.trang_thai not in ("Lỗi", "Đã đọc rồi"):
+        raise HTTPException(400, "Chỉ đọc lại được file bị lỗi hoặc file đã đọc rồi.")
     f.trang_thai, f.loi = "Chờ đọc", None
     db.commit()
     bao_co_viec()

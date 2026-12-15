@@ -99,6 +99,7 @@ class FileTaiLen(Base):
     loi: Mapped[str | None] = mapped_column(Text)
     so_trang: Mapped[int | None] = mapped_column(Integer)
     nguoi: Mapped[str | None] = mapped_column(String(80))  # tên đăng nhập người đẩy file
+    ma_bam: Mapped[str | None] = mapped_column(String(64), index=True)  # SHA-256 nội dung file, để nhận ra file đã đọc
 
 
 class Phieu(Base):

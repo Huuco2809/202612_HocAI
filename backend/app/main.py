@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
+from starlette.middleware.gzip import GZipMiddleware
 
 from app import api_bao_cao, api_tai_len, auth, chat, chi_phi, hang_doi
 from app.api import router
@@ -19,6 +20,21 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+class NenTru:
+    """Nén gzip các phản hồi chữ (trang web, dữ liệu JSON, tải lớn); bỏ qua file gốc và ảnh trang vì đã nén sẵn."""
+
+    def __init__(self, app, tien_to: tuple[str, ...]):
+        self.nen, self.thang, self.tien_to = GZipMiddleware(app, minimum_size=1000), app, tien_to
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["path"].startswith(self.tien_to):
+            return await self.thang(scope, receive, send)
+        return await self.nen(scope, receive, send)
+
+
+app.add_middleware(NenTru, tien_to=("/api/file/", "/api/xuat/"))
 DIST = (ROOT / "frontend" / "dist").resolve()
 
 

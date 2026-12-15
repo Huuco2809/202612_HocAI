@@ -32,7 +32,7 @@ const TEN_TT: Record<TTPhieu, string> = {
 const NhanTT = ({ tt }: { tt: TTPhieu }) =>
   MAU_TT[tt] ? <Badge className={MAU_TT[tt]}>{TEN_TT[tt]}</Badge> : <Badge variant="outline">{TEN_TT[tt]}</Badge>
 const MAU_FILE: Record<FileTL["trangThai"], string> = {
-  "Chờ đọc": "", "Đang đọc": "bg-blue-100 text-blue-800", "Xong": "bg-green-100 text-green-800", "Lỗi": "bg-red-100 text-red-800", "Không đọc": "",
+  "Chờ đọc": "", "Đang đọc": "bg-blue-100 text-blue-800", "Xong": "bg-green-100 text-green-800", "Lỗi": "bg-red-100 text-red-800", "Không đọc": "", "Đã đọc rồi": "bg-amber-100 text-amber-900",
 }
 const tenViTri = (p: Phieu) => (p.cachTim ?? "").replace(/ \([^)]*\)$/, "")
 const loiCua = (e: unknown) => (e as Error).message
@@ -161,7 +161,7 @@ function DanhSachFile({ c }: { c: Ctx }) {
             </ItemContent>
             <ItemActions className="flex-col items-end">
               {MAU_FILE[f.trangThai] ? <Badge className={MAU_FILE[f.trangThai]}>{f.trangThai === "Đang đọc" && <Spinner />}{f.trangThai}</Badge> : <Badge variant="outline">{f.trangThai}</Badge>}
-              {f.trangThai === "Lỗi" && <Button size="sm" variant="outline" onClick={() => c.lam(() => docLaiFile(f.id))}><RotateCw /> Đọc lại</Button>}
+              {(f.trangThai === "Lỗi" || f.trangThai === "Đã đọc rồi") && <Button size="sm" variant="outline" onClick={() => c.lam(() => docLaiFile(f.id))}><RotateCw /> Đọc lại</Button>}
             </ItemActions>
           </Item>
         ))}

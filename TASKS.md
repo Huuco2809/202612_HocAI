@@ -38,3 +38,4 @@
 - [ ] Người dùng thử hỏi thật bằng khóa AI
 - [x] Chi phí AI: ghi token và tiền mỗi lần gọi AI, thẻ Chi phí AI theo file, theo tính năng (C21)
 - [x] Chatbot hoàn thiện: AI đủ chỗ suy nghĩ (không còn trả lời rỗng), thêm công cụ lập lịch kiểm định theo năm gom theo nơi lắp đặt, báo lỗi rõ khi câu hỏi quá phức tạp
+- [x] Tối ưu: không đọc lại file giống hệt (so mã băm), giới hạn 100 MB mỗi file, nén dữ liệu gửi qua mạng, cơ sở dữ liệu chế độ WAL

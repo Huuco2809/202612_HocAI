@@ -95,7 +95,7 @@ export type Phieu = {
   viTriId?: string; cachTim?: string; duLieu: Record<string, unknown>; canhBao: CanhBao[]; thayDoi: ThayDoi[]
   trangThai: TTPhieu; ghiChu?: string; luc: string; lan?: LanKiemDinh; nhatKyId?: number; loai?: Loai
 }
-export type FileTL = { id: number; ten: string; trangThai: "Chờ đọc" | "Đang đọc" | "Xong" | "Lỗi" | "Không đọc"; loi?: string; soTrang?: number; luc: string }
+export type FileTL = { id: number; ten: string; trangThai: "Chờ đọc" | "Đang đọc" | "Xong" | "Lỗi" | "Không đọc" | "Đã đọc rồi"; loi?: string; soTrang?: number; luc: string }
 export type LanDay = { dot?: string; files: FileTL[]; phieu: Phieu[]; choXem: Phieu[] }
 export type DongNhatKy = {
   nguoi?: string; nguoiHoanTac?: string
