@@ -13,6 +13,8 @@ import anthropic
 import pymupdf
 from pydantic import BaseModel, ValidationError
 
+from app import chi_phi
+
 TOI_DA_TRANG = 400  # file dài hơn thì báo tách nhỏ
 MOT_LUOT = 30  # số trang mỗi lần gửi AI
 DOC_NOI = 8  # trang đọc thêm để đọc nốt giấy đang dở ở cuối mỗi lượt
@@ -276,6 +278,7 @@ def _goi_ai(khoi: list[dict], loi_dan: str) -> list[dict]:
             messages=[{"role": "user", "content": [*khoi, {"type": "text", "text": loi_dan}]}],
         ) as stream:
             msg = stream.get_final_message()
+        chi_phi.ghi("doc_file", _model(), msg.usage)
     except anthropic.AuthenticationError:
         raise LoiDoc("Khóa AI (ANTHROPIC_API_KEY) trong file .env không đúng hoặc chưa có.")
     except anthropic.PermissionDeniedError:

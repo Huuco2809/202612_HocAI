@@ -36,3 +36,4 @@
 - [x] Máy chủ: bảng lưu tin nhắn theo tài khoản, công cụ tra sổ chỉ đọc, gọi AI, API chat (C19, C20)
 - [x] Giao diện: nút nổi, khung chat, tải lịch sử, nút Xóa
 - [ ] Người dùng thử hỏi thật bằng khóa AI
+- [x] Chi phí AI: ghi token và tiền mỗi lần gọi AI, thẻ Chi phí AI theo file, theo tính năng (C21)

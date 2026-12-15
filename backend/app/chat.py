@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app import cai_dat
+from app import cai_dat, chi_phi
 from app.api import ghi_ngay, vi_tri_ra
 from app.auth import can_dang_nhap
 from app.database import get_db
@@ -176,7 +176,7 @@ def _goi(client, **kw):
     return client.messages.create(**kw)
 
 
-def hoi_ai(db: Session, lich_su: list[dict], hom_nay: date) -> str:
+def hoi_ai(db: Session, lich_su: list[dict], hom_nay: date, nguoi: str | None = None) -> str:
     """Chạy vòng hỏi đáp: AI có thể tra sổ nhiều lần rồi trả lời."""
     if not (os.getenv("ANTHROPIC_API_KEY") or os.getenv("ANTHROPIC_AUTH_TOKEN")):
         raise LoiChat("Chưa có khóa AI. Dán khóa vào dòng ANTHROPIC_API_KEY trong file .env rồi khởi động lại ứng dụng.")
@@ -186,6 +186,7 @@ def hoi_ai(db: Session, lich_su: list[dict], hom_nay: date) -> str:
     try:
         for _ in range(VONG_TOI_DA + 1):
             r = _goi(client, model=_model(), max_tokens=2000, system=_huong_dan(hom_nay, cd), tools=CONG_CU, messages=msgs)
+            chi_phi.ghi("chat", _model(), getattr(r, "usage", None), nguoi)
             if r.stop_reason != "tool_use":
                 chu = "".join(b.text for b in r.content if b.type == "text").strip()
                 if r.stop_reason == "refusal":
@@ -243,7 +244,7 @@ def gui_cau_hoi(body: CauHoi, u: NguoiDung = Depends(can_dang_nhap), db: Session
     while gan_day and gan_day[0].vai != "user":  # AI cần bắt đầu bằng câu hỏi của người dùng
         gan_day.pop(0)
     try:
-        chu = hoi_ai(db, [{"role": t.vai, "content": t.noi_dung} for t in gan_day], date.today())
+        chu = hoi_ai(db, [{"role": t.vai, "content": t.noi_dung} for t in gan_day], date.today(), u.ten_dang_nhap)
     except LoiChat as e:
         raise HTTPException(502, str(e))
     tra_loi = TinNhanChat(nguoi_dung_id=u.id, vai="assistant", noi_dung=chu, luc=datetime.now())

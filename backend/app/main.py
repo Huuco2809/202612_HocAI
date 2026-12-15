@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
-from app import api_bao_cao, api_tai_len, auth, chat, hang_doi
+from app import api_bao_cao, api_tai_len, auth, chat, chi_phi, hang_doi
 from app.api import router
 from app.database import ROOT, SessionLocal
 from app.nap_san import nap_san_neu_trong
@@ -32,6 +32,7 @@ app.include_router(router)
 app.include_router(api_tai_len.router)
 app.include_router(api_bao_cao.router)
 app.include_router(chat.router)
+app.include_router(chi_phi.router)
 
 
 # Giữ route này ở cuối file: trả file tĩnh, còn lại trả index.html để tải lại trang con không lỗi

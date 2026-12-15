@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -182,3 +182,21 @@ class TinNhanChat(Base):
     vai: Mapped[str] = mapped_column(String(10))  # user / assistant
     noi_dung: Mapped[str] = mapped_column(Text)
     luc: Mapped[datetime] = mapped_column(DateTime)
+
+
+class LuotGoiAi(Base):
+    """Một lần gọi AI: số token và tiền (USD) theo bảng giá lúc gọi."""
+    __tablename__ = "luot_goi_ai"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    luc: Mapped[datetime] = mapped_column(DateTime, index=True)
+    tinh_nang: Mapped[str] = mapped_column(String(20))  # doc_file / chat
+    model: Mapped[str] = mapped_column(String(80))
+    nguoi: Mapped[str | None] = mapped_column(String(80))
+    file_id: Mapped[int | None] = mapped_column(Integer, index=True)
+    ten: Mapped[str | None] = mapped_column(String(300))  # tên file (với doc_file)
+    token_vao: Mapped[int] = mapped_column(Integer, default=0)
+    token_ra: Mapped[int] = mapped_column(Integer, default=0)
+    token_cache_doc: Mapped[int] = mapped_column(Integer, default=0)
+    token_cache_ghi: Mapped[int] = mapped_column(Integer, default=0)
+    usd: Mapped[float | None] = mapped_column(Float)  # None: chưa có giá của mô hình này

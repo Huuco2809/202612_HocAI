@@ -43,6 +43,7 @@ Cách dùng hằng ngày: đẩy giấy chứng nhận kiểm định (GCN) ho�
   - **Bảng:** mỗi điểm đo một dòng, mỗi năm một cột, cột Chênh lệch = năm sau cùng trừ năm đầu tiên được chọn; chênh từ ngưỡng trở lên thì tô vàng. Điểm không đo (ghi "/") để trống và bỏ qua.
   - **Xu hướng một điểm:** bấm một dòng thì thấy điểm đó qua mọi năm. Mặc định là điểm thay đổi nhiều nhất.
 - F15. **Chatbot hỏi đáp** (mọi vai trò đều dùng được). Nút nổi góc phải dưới, mở khung chat trên mọi màn hình. Trả lời bằng tiếng Việt dựa trên dữ liệu sổ (vị trí, thiết bị đang lắp, hạn kiểm định, kết luận, sai số, lịch sử thay thế); Claude tra sổ qua các công cụ chỉ đọc nên con số lấy đúng từ sổ. Không sửa dữ liệu. Mỗi tài khoản một cuộc trò chuyện được lưu lại, có nút Xóa. Mỗi câu hỏi là một lần gọi AI (có tốn phí).
+- F16. **Chi phí AI** (thẻ trong màn hình Đẩy file & cập nhật; từ Quản lý kỹ thuật trở lên). Mỗi lần gọi AI (đọc file, hỏi đáp) ghi số token vào, token ra và tiền theo bảng giá của mô hình; xem tổng, theo tính năng, theo file (kèm tiền mỗi trang) và từng lần gọi. Tiền đổi ra đồng theo tỷ giá đặt trong `.env`.
 
 ## Dữ liệu
 | Loại thông tin | Các mục | Lấy từ đâu | Ví dụ thật |
@@ -203,6 +204,7 @@ Không phiếu nào bị R2 đến R7 hoặc R11.
 
 - C19. Bấm nút chat nổi ở góc phải mở khung chat. Hỏi "công tơ nào sắp hết hạn ở Đồng Nai 3?" thì chatbot trả lời đúng theo sổ, kể tên thiết bị và ngày hạn; hỏi thứ không có trong sổ thì nói rõ không có, không bịa. Chatbot không thêm, sửa, xóa được gì trong sổ.
 - C20. Đóng trình duyệt mở lại vẫn thấy cuộc trò chuyện cũ của chính tài khoản đó; tài khoản khác không thấy. Có nút Xóa cuộc trò chuyện. AI lỗi hoặc hết tiền thì hiện thông báo tiếng Việt, tin nhắn đã gửi không mất. Chưa đăng nhập thì không gọi được chatbot.
+- C21. Sau khi đọc một file, thẻ Chi phí AI hiện đúng số token vào/ra và tiền của lần đọc đó, gắn đúng tên file và người đẩy; tính được tiền mỗi trang. Mỗi câu hỏi chatbot cũng được ghi. Tài khoản Chỉ xem không xem được. Lần gọi bị cắt cụt (đã tốn tiền) vẫn được ghi.
 
 ## Giai đoạn
 ### GĐ1. Sổ vị trí và chi tiết
@@ -227,7 +229,7 @@ Không phiếu nào bị R2 đến R7 hoặc R11.
 
 ### GĐ6. Chatbot hỏi đáp
 - Chức năng: F15 Chatbot
-- Hoàn thành khi: C19, C20
+- Hoàn thành khi: C19, C20, C21
 
 ## Để sau
 - So với giới hạn cấp chính xác (ví dụ 0,2s: ±0,2 % ở cos 1), cần chuyên môn xác nhận từng điểm.

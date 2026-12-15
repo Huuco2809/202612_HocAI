@@ -14,8 +14,8 @@ import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
-  anhTrang, boQuaPhieu, capNhatPhieu, docLaiFile, guiFile, hoanTacNhatKy, layLanDay, layNhatKy, linkFile, suaPhieu,
-  type CanhBao, type DongNhatKy, type FileTL, type LanDay, type Phieu, type ThayDoi, type TTPhieu,
+  anhTrang, boQuaPhieu, capNhatPhieu, docLaiFile, guiFile, hoanTacNhatKy, layChiPhiAi, layLanDay, layNhatKy, linkFile, suaPhieu,
+  type CanhBao, type ChiPhiAi, type TongChiPhi, type DongNhatKy, type FileTL, type LanDay, type Phieu, type ThayDoi, type TTPhieu,
 } from "./data"
 import { KetQua, moChiTiet, NhanCanXem, NhanDo } from "./parts"
 import { taiDanhSach } from "./store"
@@ -368,6 +368,78 @@ function NhatKy({ c }: { c: Ctx }) {
   )
 }
 
+// ---------- Chi phí AI ----------
+const so = new Intl.NumberFormat("vi-VN")
+const dong = (v?: number) => (v === undefined ? "chưa có giá" : `${so.format(Math.round(v))} đ`)
+const usd = (v?: number) => (v === undefined ? "" : `${v.toLocaleString("vi-VN", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} USD`)
+const TEN_TINH_NANG = { doc_file: "Đọc file", chat: "Hỏi đáp" }
+
+function The({ ten, t }: { ten: string; t: TongChiPhi }) {
+  return (
+    <Card size="sm">
+      <CardHeader><CardTitle className="text-muted-foreground text-xs font-normal">{ten}</CardTitle></CardHeader>
+      <CardContent>
+        <div className="text-2xl font-semibold tabular-nums">{dong(t.vnd)}</div>
+        <div className="text-muted-foreground text-xs">{usd(t.usd)} · {so.format(t.luot)} lần gọi</div>
+        <div className="text-muted-foreground text-xs">Vào {so.format(t.tokenVao)} · Ra {so.format(t.tokenRa)} token</div>
+      </CardContent>
+    </Card>
+  )
+}
+
+function ChiPhiAiTab() {
+  const [d, setD] = useState<ChiPhiAi>()
+  const [loi, setLoi] = useState("")
+  const tai = useCallback(() => { setLoi(""); layChiPhiAi().then(setD).catch((e) => setLoi(loiCua(e))) }, [])
+  useEffect(tai, [tai])
+  if (loi) return <Alert variant="destructive"><AlertTitle>Không tải được</AlertTitle><AlertDescription className="flex flex-col items-start gap-2">{loi}<Button size="sm" variant="outline" onClick={tai}><RotateCw /> Thử lại</Button></AlertDescription></Alert>
+  if (!d) return <div className="text-muted-foreground flex items-center gap-2 py-10"><Spinner /> Đang tải…</div>
+  if (!d.tong.luot) return <Empty className="border"><EmptyHeader><EmptyMedia variant="icon"><FileUp /></EmptyMedia><EmptyTitle>Chưa có lần gọi AI nào được ghi</EmptyTitle><EmptyDescription>Từ nay mỗi lần AI đọc file hoặc trả lời câu hỏi đều được ghi số token và tiền ở đây.</EmptyDescription></EmptyHeader></Empty>
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-muted-foreground text-xs">Tiền tính theo bảng giá của mô hình lúc gọi, đổi ra đồng theo tỷ giá {so.format(d.tyGia)} đ/USD. Chỉ ghi các lần từ khi có tính năng này; số liệu là ước tính để theo dõi, không thay cho hóa đơn của nhà cung cấp AI.</p>
+      {d.tong.chuaCoGia > 0 && <Alert><AlertDescription>{d.tong.chuaCoGia} lần gọi chưa có giá (mô hình chưa có trong bảng giá) nên chưa tính tiền.</AlertDescription></Alert>}
+      <div className="grid gap-3 @3xl/main:grid-cols-3"><The ten="Tổng cộng" t={d.tong} /><The ten="Đọc file" t={d.docFile} /><The ten="Hỏi đáp" t={d.chat} /></div>
+      <Card className="gap-2 pb-0">
+        <CardHeader><CardTitle>Theo file</CardTitle><CardDescription>Tiền mỗi trang = tổng tiền của file chia cho số trang. Bấm Đọc lại là tính thêm một lần.</CardDescription></CardHeader>
+        {!d.theoFile.length ? <p className="text-muted-foreground p-4 text-sm">Chưa có lần đọc file nào.</p> : (
+          <Table>
+            <TableHeader><TableRow><TableHead className="pl-4">File</TableHead><TableHead className="text-right">Số trang</TableHead><TableHead className="text-right">Lần gọi</TableHead><TableHead className="text-right">Token vào</TableHead><TableHead className="text-right">Token ra</TableHead><TableHead className="text-right">Tổng tiền</TableHead><TableHead className="pr-4 text-right">Mỗi trang</TableHead></TableRow></TableHeader>
+            <TableBody>{d.theoFile.map((f) => (
+              <TableRow key={f.fileId}>
+                <TableCell className="max-w-72 truncate pl-4" title={f.ten}>{f.ten}</TableCell>
+                <TableCell className="text-right tabular-nums">{f.soTrang ?? ""}</TableCell>
+                <TableCell className="text-right tabular-nums">{f.luot}</TableCell>
+                <TableCell className="text-right tabular-nums">{so.format(f.tokenVao)}</TableCell>
+                <TableCell className="text-right tabular-nums">{so.format(f.tokenRa)}</TableCell>
+                <TableCell className="text-right tabular-nums">{dong(f.vnd)}<div className="text-muted-foreground text-xs">{usd(f.usd)}</div></TableCell>
+                <TableCell className="pr-4 text-right tabular-nums">{f.vndMoiTrang === undefined ? "" : dong(f.vndMoiTrang)}</TableCell>
+              </TableRow>
+            ))}</TableBody>
+          </Table>
+        )}
+      </Card>
+      <Card className="gap-2 pb-0">
+        <CardHeader><CardTitle>Từng lần gọi</CardTitle><CardDescription>{d.luot.length} lần gần nhất.</CardDescription></CardHeader>
+        <Table>
+          <TableHeader><TableRow><TableHead className="pl-4">Lúc</TableHead><TableHead>Tính năng</TableHead><TableHead>Người dùng</TableHead><TableHead>File</TableHead><TableHead className="text-right">Token vào</TableHead><TableHead className="text-right">Token ra</TableHead><TableHead className="pr-4 text-right">Tiền</TableHead></TableRow></TableHeader>
+          <TableBody>{d.luot.map((l) => (
+            <TableRow key={l.id}>
+              <TableCell className="pl-4">{l.luc}</TableCell>
+              <TableCell>{TEN_TINH_NANG[l.tinhNang]}</TableCell>
+              <TableCell>{l.nguoi}</TableCell>
+              <TableCell className="max-w-56 truncate" title={l.ten}>{l.ten}</TableCell>
+              <TableCell className="text-right tabular-nums">{so.format(l.tokenVao)}</TableCell>
+              <TableCell className="text-right tabular-nums">{so.format(l.tokenRa)}</TableCell>
+              <TableCell className="pr-4 text-right tabular-nums">{dong(l.vnd)}</TableCell>
+            </TableRow>
+          ))}</TableBody>
+        </Table>
+      </Card>
+    </div>
+  )
+}
+
 // ---------- Danh sách phiếu bên trái, nội dung bên phải ----------
 const DongPhieu = ({ p, chon, onClick }: { p: Phieu; chon?: boolean; onClick: () => void }) => (
   <Item size="sm" variant={chon ? "muted" : "outline"} className="cursor-pointer" onClick={onClick}>
@@ -400,7 +472,7 @@ export function TaiLen() {
   const nhom: [string, Phieu[]][] = [[`Chờ bạn xem (${choXem.length})`, choXem], [`Đã tự cập nhật (${tuCapNhat.length})`, tuCapNhat], [`Khác của lần đẩy này (${khac.length})`, khac]]
   return (
     <Tabs value={tab} onValueChange={setTab}>
-      <TabsList><TabsTrigger value="phieu">Phiếu đọc được</TabsTrigger><TabsTrigger value="nk">Nhật ký</TabsTrigger></TabsList>
+      <TabsList><TabsTrigger value="phieu">Phiếu đọc được</TabsTrigger><TabsTrigger value="nk">Nhật ký</TabsTrigger><TabsTrigger value="cp">Chi phí AI</TabsTrigger></TabsList>
       <TabsContent value="phieu" className="flex flex-col gap-3">
         <p className="text-muted-foreground text-xs">Phiếu đọc rõ ràng được cập nhật vào sổ ngay; phiếu có điểm cần xem chờ bạn sửa rồi bấm Cập nhật. Mỗi lần đọc file là gửi nội dung tới AI (có tốn phí).</p>
         <div className="grid items-start gap-4 @3xl/main:grid-cols-[300px_1fr]">
@@ -426,6 +498,7 @@ export function TaiLen() {
         </div>
       </TabsContent>
       <TabsContent value="nk"><NhatKy c={c} /></TabsContent>
+      <TabsContent value="cp"><ChiPhiAiTab /></TabsContent>
     </Tabs>
   )
 }

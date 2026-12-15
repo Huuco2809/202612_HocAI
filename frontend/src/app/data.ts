@@ -186,3 +186,10 @@ export type TinChat = { id: number; vai: "user" | "assistant"; noiDung: string; 
 export const layLichSuChat = () => goi<TinChat[]>("/api/chat")
 export const guiCauHoiChat = (noiDung: string) => goi<{ cauHoi: TinChat; traLoi: TinChat }>("/api/chat", { method: "POST", headers: JSON_H, body: JSON.stringify({ noiDung }) })
 export const xoaChat = () => goi<{ ok: boolean }>("/api/chat", { method: "DELETE" })
+
+// ---------- Chi phí AI ----------
+export type TongChiPhi = { luot: number; tokenVao: number; tokenRa: number; usd: number; vnd: number; chuaCoGia: number }
+export type LuotAi = { id: number; luc: string; tinhNang: "doc_file" | "chat"; model: string; nguoi?: string; fileId?: number; ten?: string; tokenVao: number; tokenRa: number; usd?: number; vnd?: number }
+export type FileChiPhi = TongChiPhi & { fileId: number; ten: string; soTrang?: number; usdMoiTrang?: number; vndMoiTrang?: number }
+export type ChiPhiAi = { tyGia: number; tong: TongChiPhi; docFile: TongChiPhi; chat: TongChiPhi; theoFile: FileChiPhi[]; luot: LuotAi[] }
+export const layChiPhiAi = () => goi<ChiPhiAi>("/api/chi-phi-ai")
