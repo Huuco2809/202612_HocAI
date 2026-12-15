@@ -6,7 +6,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { guiCauHoiChat, layLichSuChat, type TinChat, xoaChat } from "./data"
 
-const GOI_Y = ["Công tơ nào sắp hết hạn?", "Thiết bị nào quá hạn kiểm định?", "Có bao nhiêu TU, TI ở Đồng Nai 4?"]
+const GOI_Y = ["Công tơ nào sắp hết hạn?", "Năm 2027 cần kiểm định những thiết bị nào? Gom lại để ít phải cắt điện.", "Có bao nhiêu TU, TI ở Đồng Nai 4?"]
 
 /** Nút nổi góc phải dưới, mở khung hỏi đáp. Chatbot chỉ đọc sổ, không sửa được gì. */
 export function ChatBot() {
@@ -70,7 +70,7 @@ export function ChatBot() {
             <div className={`max-w-[85%] rounded-2xl px-3 py-2 whitespace-pre-wrap ${t.vai === "user" ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-muted rounded-bl-sm"}`}>{t.noiDung}</div>
           </div>
         ))}
-        {dangHoi && <div className="flex justify-start"><div className="bg-muted text-muted-foreground flex items-center gap-2 rounded-2xl rounded-bl-sm px-3 py-2"><Spinner /> Đang tra sổ…</div></div>}
+        {dangHoi && <div className="flex justify-start"><div className="bg-muted text-muted-foreground flex items-center gap-2 rounded-2xl rounded-bl-sm px-3 py-2"><Spinner /> Đang tra sổ… (câu phức tạp có thể mất tới 1 phút)</div></div>}
         {loi && <Alert variant="destructive"><AlertDescription>{loi}</AlertDescription></Alert>}
         <div ref={cuoi} />
       </div>

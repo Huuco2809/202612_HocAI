@@ -83,10 +83,10 @@ def test_cong_cu_chi_doc_khong_doi_so(so_nho):
     with SessionLocal() as db:
         truoc = db.query(ViTri).count(), db.query(LanKiemDinh).count()
         for ten, ts in [("tim_thiet_bi", {"loai": "Công tơ"}), ("xem_chi_tiet", {"id": "ct-3-a"}), ("thong_ke", {}),
-                        ("xoa_het", {}), ("tim_thiet_bi", {"loai": 5, "la": "x"})]:
+                        ("xoa_het", {}), ("tim_thiet_bi", {"loai": 5, "la": "x"}), ("lich_kiem_dinh_nam", {"nam": 2027})]:
             json.loads(chat.chay_cong_cu(db, ten, ts, HOM_NAY))
         assert (db.query(ViTri).count(), db.query(LanKiemDinh).count()) == truoc
-        assert {c["name"] for c in chat.CONG_CU} == {"tim_thiet_bi", "xem_chi_tiet", "thong_ke"}
+        assert {c["name"] for c in chat.CONG_CU} == {"tim_thiet_bi", "xem_chi_tiet", "thong_ke", "lich_kiem_dinh_nam"}
 
 
 # ---------- Hỏi đáp ----------
@@ -173,3 +173,37 @@ def test_tra_so_qua_nhieu_lan_thi_dung(so_nho, monkeypatch):
     dung_ai(monkeypatch, *[lap] * (chat.VONG_TOI_DA + 1))
     r = so_nho.post("/api/chat", json={"noiDung": "hỏi mãi"})
     assert r.status_code == 502 and "quá nhiều lần" in r.json()["detail"]
+
+
+# ---------- Lập lịch, câu trả lời rỗng ----------
+def test_cong_cu_lich_nam_gom_theo_noi_lap_dat(so_nho):
+    with SessionLocal() as db:
+        db.get(ViTri, "ct-3-b").han = date(2027, 4, 1)
+        db.get(ViTri, "ct-3-a").han = date(2027, 2, 10)
+        db.get(ViTri, "ct-3-b").vi_tri_lap_dat = "Tủ  A"  # khác dấu cách vẫn là một nơi
+        db.commit()
+        kq = chat.cong_cu_lich_nam(db, HOM_NAY, 2027)
+        assert kq["tongSoThietBi"] == 2 and len(kq["theoNoiLapDat"]) == 1
+        n = kq["theoNoiLapDat"][0]
+        assert n["nhaMay"] == "Đồng Nai 3" and list(n["theoThang"]) == ["02/2027", "04/2027"]
+        assert kq["soThietBiMoiThang"] == {"02/2027": 1, "04/2027": 1}
+        assert chat.cong_cu_lich_nam(db, HOM_NAY, 2031)["tongSoThietBi"] == 0
+        assert [d["id"] for d in chat.cong_cu_tim(db, HOM_NAY, nam_han=2027)["ketQua"]] == ["ct-3-a", "ct-3-b"]
+
+
+@pytest.mark.parametrize("phan_hoi,mong", [
+    (SimpleNamespace(stop_reason="max_tokens", content=[SimpleNamespace(type="thinking")]), "chia nhỏ"),
+    (SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text="  ")]), "chưa trả lời được"),
+])
+def test_tra_loi_rong_hoac_bi_cat_bao_ro_khong_luu_cau_gia(so_nho, monkeypatch, phan_hoi, mong):
+    dung_ai(monkeypatch, phan_hoi)
+    r = so_nho.post("/api/chat", json={"noiDung": "câu khó"})
+    assert r.status_code == 502 and mong in r.json()["detail"]
+    assert [t["vai"] for t in so_nho.get("/api/chat").json()] == ["user"]  # không lưu câu trả lời giả
+
+
+def test_goi_ai_co_du_cho_suy_nghi(so_nho, monkeypatch):
+    gui = dung_ai(monkeypatch, tra_loi_chu("ok"))
+    so_nho.post("/api/chat", json={"noiDung": "lập lịch năm 2027"})
+    assert gui[0]["max_tokens"] >= 8000 and gui[0]["output_config"]["effort"] in ("low", "medium", "high")
+    assert "lich_kiem_dinh_nam" in {t["name"] for t in gui[0]["tools"]}

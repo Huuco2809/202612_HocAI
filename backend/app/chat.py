@@ -23,6 +23,7 @@ SO_TIN_GUI_AI = 20  # chỉ gửi AI các tin gần nhất để tiết kiệm
 VONG_TOI_DA = 6  # số lần AI được tra sổ cho một câu hỏi
 TOI_DA_KET_QUA = 40
 DO_DAI_TOI_DA = 2000
+TOKEN_RA_TOI_DA = 12000  # gồm cả phần AI suy nghĩ; câu hỏi lập lịch cần nhiều
 
 
 class LoiChat(Exception):
@@ -43,8 +44,15 @@ CONG_CU = [
                 "tu_khoa": {"type": "string", "description": "Chữ cần tìm trong tên, vị trí lắp đặt, số chế tạo, kiểu, tính chất"},
                 "trang_thai_han": {"type": "string", "enum": ["Quá hạn", "Gấp", "Sắp hết hạn", "Còn hạn", "Chưa có hạn"]},
                 "ket_luan": {"type": "string", "enum": ["Đạt", "Không đạt"], "description": "Kết luận của lần kiểm định gần nhất"},
+                "nam_han": {"type": "integer", "description": "Chỉ lấy vị trí có hạn kiểm định trong năm này, ví dụ 2027"},
             },
         },
+    },
+    {
+        "name": "lich_kiem_dinh_nam",
+        "description": "Lịch kiểm định của một năm: các thiết bị có hạn kiểm định trong năm đó, gom theo nhà máy, nơi lắp đặt và tháng. "
+                       "Dùng cho câu hỏi 'năm X cần kiểm định gì', 'lập lịch', 'gom lại để đỡ phải cắt điện'. Thiết bị cùng nơi lắp đặt có thể xếp chung một đợt.",
+        "input_schema": {"type": "object", "properties": {"nam": {"type": "integer"}}, "required": ["nam"]},
     },
     {
         "name": "xem_chi_tiet",
@@ -77,15 +85,18 @@ def _dong(v: ViTri, cd: dict, hom_nay: date) -> dict:
     ds = lan_hien_tai(v)
     return {
         "id": v.id, "nhaMay": v.nha_may, "loai": v.loai, "ten": v.ten, "pha": v.pha, "viTri": v.vi_tri_lap_dat, "tinhChat": v.tinh_chat,
-        "soCheTao": v.so_che_tao, "kieu": v.kieu, "han": ghi_ngay(v.han), "trangThaiHan": tt, "soNgayConLai": con,
+        "soCheTao": v.so_che_tao, "kieu": v.kieu, "han": ghi_ngay(v.han), "keHoach": ghi_ngay(v.ke_hoach) if v.ke_hoach != v.han else None, "trangThaiHan": tt, "soNgayConLai": con,
         "ketLuanGanNhat": ds[0].ket_luan if ds else None,
     }
 
 
-def cong_cu_tim(db: Session, hom_nay: date, nha_may: str = "", loai: str = "", tu_khoa: str = "", trang_thai_han: str = "", ket_luan: str = "") -> dict:
+def cong_cu_tim(db: Session, hom_nay: date, nha_may: str = "", loai: str = "", tu_khoa: str = "", trang_thai_han: str = "", ket_luan: str = "",
+                nam_han: int | str = "") -> dict:
     cd = cai_dat.doc(db)
     kq = []
     for v in _tai_so(db):
+        if nam_han and (not v.han or v.han.year != int(nam_han)):
+            continue
         if nha_may and _gon(nha_may) not in _gon(v.nha_may):
             continue
         if loai and v.loai != loai:
@@ -124,6 +135,36 @@ def cong_cu_chi_tiet(db: Session, hom_nay: date, id: str, kem_sai_so: bool = Fal
     return d
 
 
+def _noi_lap(v: ViTri) -> str:
+    """Chuẩn hóa nơi lắp đặt để 'TBA 220kV - Đồng Nai 3' và 'TBA 220kV Đồng Nai 3' là một nơi."""
+    return " ".join((v.vi_tri_lap_dat or "Chưa ghi nơi lắp đặt").replace("-", " ").split())
+
+
+def cong_cu_lich_nam(db: Session, hom_nay: date, nam: int) -> dict:
+    cd = cai_dat.doc(db)
+    nam = int(nam)
+    theo: dict = {}
+    for v in _tai_so(db):
+        if not v.han or v.han.year != nam:
+            continue
+        d = _dong(v, cd, hom_nay)
+        ten = f"{v.loai} {v.ten}" + (f" pha {v.pha}" if v.pha else "")
+        nhom = theo.setdefault((v.nha_may, _noi_lap(v)), {"nhaMay": v.nha_may, "noiLapDat": _noi_lap(v), "soThietBi": 0, "theoThang": {}})
+        nhom["soThietBi"] += 1
+        nhom["theoThang"].setdefault(f"{v.han.month:02d}/{nam}", []).append(
+            {"thietBi": ten, "tinhChat": v.tinh_chat or None, "han": d["han"], "id": v.id})
+    ds = sorted(theo.values(), key=lambda n: (n["nhaMay"], n["noiLapDat"]))
+    for n in ds:
+        n["theoThang"] = dict(sorted(n["theoThang"].items()))
+    tong = sum(n["soThietBi"] for n in ds)
+    thang: dict = {}
+    for n in ds:
+        for t, xs in n["theoThang"].items():
+            thang[t] = thang.get(t, 0) + len(xs)
+    return {"nam": nam, "tongSoThietBi": tong, "soThietBiMoiThang": dict(sorted(thang.items())), "theoNoiLapDat": ds,
+            "luuY": "Hạn là ngày phải kiểm định xong trước đó. Cắt điện thực tế còn phụ thuộc thiết bị nào chung ngăn lộ; cần cán bộ vận hành xác nhận."}
+
+
 def cong_cu_thong_ke(db: Session, hom_nay: date) -> dict:
     cd = cai_dat.doc(db)
     ds = [_dong(v, cd, hom_nay) for v in _tai_so(db)]
@@ -141,7 +182,9 @@ def chay_cong_cu(db: Session, ten: str, tham_so: dict, hom_nay: date) -> str:
     try:
         if ten == "tim_thiet_bi":
             kq = cong_cu_tim(db, hom_nay, **{k: str(v) for k, v in tham_so.items() if k in
-                                             ("nha_may", "loai", "tu_khoa", "trang_thai_han", "ket_luan")})
+                                             ("nha_may", "loai", "tu_khoa", "trang_thai_han", "ket_luan", "nam_han")})
+        elif ten == "lich_kiem_dinh_nam":
+            kq = cong_cu_lich_nam(db, hom_nay, int(tham_so.get("nam")))
         elif ten == "xem_chi_tiet":
             kq = cong_cu_chi_tiet(db, hom_nay, str(tham_so.get("id", "")), bool(tham_so.get("kem_sai_so")))
         elif ten == "thong_ke":
@@ -159,7 +202,10 @@ def _huong_dan(hom_nay: date, cd: dict) -> str:
 Hôm nay là {hom_nay.strftime('%d/%m/%Y')}.
 
 Quy tắc:
-- Mọi số liệu về thiết bị phải lấy từ công cụ tra sổ (tim_thiet_bi, xem_chi_tiet, thong_ke). Không đoán, không dùng trí nhớ. Chưa tra thì tra trước khi trả lời.
+- Mọi số liệu về thiết bị phải lấy từ công cụ tra sổ (tim_thiet_bi, xem_chi_tiet, thong_ke, lich_kiem_dinh_nam). Không đoán, không dùng trí nhớ. Với MỖI câu hỏi về số liệu, hãy tra lại sổ, không dựa vào câu trả lời trước trong cuộc trò chuyện (dữ liệu có thể đã đổi).
+- "Hạn" lấy từ sổ (theo giấy kiểm định hoặc bảng theo dõi) và là ngày thiết bị phải kiểm định xong trước đó; đừng tự cộng thêm chu kỳ. Chu kỳ kiểm định theo cài đặt: công tơ {cd['chuKy']['Công tơ']} năm, TU {cd['chuKy']['TU']} năm, TI {cd['chuKy']['TI']} năm, chỉ dùng để giải thích khi người dùng hỏi.
+- Lập lịch kiểm định: gọi lich_kiem_dinh_nam, rồi đề xuất gom các thiết bị cùng nơi lắp đặt (cùng trạm, cùng tủ) vào một đợt để giảm số lần cắt điện, xếp các đợt trước hạn sớm nhất của nhóm, và nói rõ cách xếp. Nêu rõ điều bạn giả định; việc cắt điện thật cần cán bộ vận hành xác nhận.
+- Khi làm việc nhiều bước, chỉ trả lời một lần ở cuối bằng câu trả lời hoàn chỉnh.
 - Tra không thấy thì nói rõ "Trong sổ không có thông tin này", không bịa.
 - Bạn chỉ đọc sổ. Không thể thêm, sửa, xóa. Người dùng nhờ sửa thì hướng dẫn họ dùng màn hình Chi tiết thiết bị hoặc Đẩy file & cập nhật.
 - Trạng thái hạn: Quá hạn (đã qua hạn), Gấp (còn không quá {cd['gap']} ngày), Sắp hết hạn (còn không quá {cd['sapHet']} ngày), Còn hạn, Chưa có hạn.
@@ -185,13 +231,18 @@ def hoi_ai(db: Session, lich_su: list[dict], hom_nay: date, nguoi: str | None = 
     msgs = list(lich_su)
     try:
         for _ in range(VONG_TOI_DA + 1):
-            r = _goi(client, model=_model(), max_tokens=2000, system=_huong_dan(hom_nay, cd), tools=CONG_CU, messages=msgs)
+            r = _goi(client, model=_model(), max_tokens=TOKEN_RA_TOI_DA, system=_huong_dan(hom_nay, cd), tools=CONG_CU, messages=msgs,
+                     output_config={"effort": os.getenv("ANTHROPIC_EFFORT_CHAT") or "medium"})
             chi_phi.ghi("chat", _model(), getattr(r, "usage", None), nguoi)
             if r.stop_reason != "tool_use":
                 chu = "".join(b.text for b in r.content if b.type == "text").strip()
                 if r.stop_reason == "refusal":
                     raise LoiChat("AI từ chối trả lời câu này.")
-                return chu or "Mình chưa có câu trả lời cho câu hỏi này."
+                if r.stop_reason == "max_tokens":
+                    raise LoiChat("Câu hỏi quá phức tạp, AI chưa kịp trả lời xong. Hãy chia nhỏ câu hỏi (ví dụ hỏi từng nhà máy hoặc từng loại thiết bị) rồi hỏi lại.")
+                if not chu:
+                    raise LoiChat("AI chưa trả lời được câu này. Hãy hỏi lại cụ thể hơn.")
+                return chu
             msgs.append({"role": "assistant", "content": r.content})
             msgs.append({"role": "user", "content": [
                 {"type": "tool_result", "tool_use_id": b.id, "content": chay_cong_cu(db, b.name, b.input or {}, hom_nay)}
