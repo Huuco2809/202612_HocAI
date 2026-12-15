@@ -3,6 +3,7 @@ import base64
 import json
 import os
 import re
+import typing
 import unicodedata
 import zipfile
 from pathlib import Path
@@ -95,7 +96,7 @@ class KetQuaDoc(BaseModel):
 
 
 S = {"type": "string"}
-SN = {"type": ["string", "null"]}
+SN = S  # ô không có thì AI trả chuỗi rỗng; doc_ket_qua đổi lại thành None (khung AI giới hạn 16 ô kiểu "có thể trống")
 
 
 def _obj(props: dict) -> dict:
@@ -105,12 +106,12 @@ def _obj(props: dict) -> dict:
 SCHEMA = _obj({"giay": {"type": "array", "items": _obj({
     "loai_giay": {"type": "string", "enum": ["GCN đầy đủ", "Chỉ trang kết quả", "Biên bản kiểm định", "Khác"]},
     "mo_ta": S, "trang_dau": {"type": "integer"}, "trang_cuoi": {"type": "integer"},
-    "loai_thiet_bi": {"type": ["string", "null"], "enum": ["Công tơ", "TU", "TI", None]},
+    "loai_thiet_bi": {"type": "string", "enum": ["Công tơ", "TU", "TI", ""]},
     "so_gcn": SN, "so_gcn_trang_kq": SN, "so_che_tao": SN, "so_san_xuat_trang_kq": SN,
     "kieu": SN, "nha_san_xuat": SN, "nam_san_xuat": SN, "ty_so": SN, "cap_chinh_xac": SN, "dung_luong": SN,
     "noi_su_dung": SN, "don_vi_kiem_dinh": SN, "phuong_phap": SN,
     "ngay_thuc_hien": SN, "ngay_cap": SN, "hieu_luc_den": SN,
-    "ket_luan": {"type": ["string", "null"], "enum": ["Đạt", "Không đạt", None]}, "ket_luan_nguyen_van": SN, "so_tem": SN,
+    "ket_luan": {"type": "string", "enum": ["Đạt", "Không đạt", ""]}, "ket_luan_nguyen_van": SN, "so_tem": SN,
     "thong_tin_them": {"type": "array", "items": _obj({"ten": S, "gia_tri": S})},
     "hang_muc": {"type": "array", "items": _obj({"ten": S, "ket_qua": S})},
     "sai_so_cong_to": {"type": "array", "items": _obj({
@@ -130,7 +131,7 @@ Loại giấy:
 - "Khác": biên bản làm việc, nghiệm thu, thông mạch, file cài đặt công tơ... Chỉ điền mo_ta, trang, để các mục khác null hoặc rỗng.
 
 Quy tắc ghi:
-- Chép nguyên văn như trên giấy, không tự sửa, không tự suy ra. Ô không có hoặc không đọc được thì để null.
+- Chép nguyên văn như trên giấy, không tự sửa, không tự suy ra. Ô không có hoặc không đọc được thì để chuỗi rỗng "".
 - Ngày ghi dạng dd/mm/yyyy. Số sai số giữ đúng dấu và dấu phẩy như trên giấy (ví dụ "-0,030", "+3,4"); ô ghi "/" thì chép "/".
 - so_che_tao: số chế tạo (số sản xuất) ở trang GCN hoặc phần thông tin chung. so_san_xuat_trang_kq và so_gcn_trang_kq: số ghi ở trang kết quả (nếu có).
 - noi_su_dung: chép nguyên văn dòng "Nơi sử dụng".
@@ -305,7 +306,20 @@ def doc_ket_qua(chu: str) -> list[dict]:
         kq = KetQuaDoc.model_validate(json.loads(chu))
     except (json.JSONDecodeError, ValidationError):
         raise LoiDoc("AI trả lời sai khung, chưa dùng được. Bấm Đọc lại để thử lần nữa.")
-    return [g.model_dump() for g in kq.giay]
+    return [_rong_thanh_none(g.model_dump(), Giay) for g in kq.giay]
+
+
+def _rong_thanh_none(d: dict, mo_hinh) -> dict:
+    """AI trả chuỗi rỗng cho ô không có (khung gửi AI không cho dùng quá 16 ô 'có thể trống'); đổi lại thành None."""
+    for ten, truong in mo_hinh.model_fields.items():
+        gt = d.get(ten)
+        if gt == "" and type(None) in typing.get_args(truong.annotation):
+            d[ten] = None
+        elif isinstance(gt, list):
+            goc = typing.get_args(truong.annotation)
+            if goc and isinstance(goc[0], type) and issubclass(goc[0], BaseModel):
+                d[ten] = [_rong_thanh_none(x, goc[0]) for x in gt]
+    return d
 
 
 # ---------- Chuẩn hóa giá trị ----------
