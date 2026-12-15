@@ -106,7 +106,7 @@ export function AppShell({ config }: { config: AppConfig }) {
           <div className="flex min-h-0 flex-1">
             <Sidebar className={config.topBar ? "top-(--header-height) h-[calc(100svh-var(--header-height))]!" : ""}>
               {!config.topBar && <SidebarHeader className="p-3">{brand}</SidebarHeader>}
-              {config.topBar && <div className="px-3 pt-4 pb-1"><NutMenu trongMenu /></div>}
+              {config.topBar && <div className="flex justify-end px-3 pt-4 pb-1"><NutMenu trongMenu /></div>}
               <SidebarContent>
                 <SidebarGroup><SidebarGroupContent><SidebarMenu>
                   {menu.map((s) => (
