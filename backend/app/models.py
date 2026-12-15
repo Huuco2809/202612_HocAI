@@ -171,3 +171,14 @@ class PhienDangNhap(Base):
     ma_bam: Mapped[str] = mapped_column(String(64), primary_key=True)
     nguoi_dung_id: Mapped[int] = mapped_column(ForeignKey("nguoi_dung.id"), index=True)
     het_han: Mapped[datetime] = mapped_column(DateTime)
+
+
+class TinNhanChat(Base):
+    """Một tin nhắn trong cuộc trò chuyện chatbot của một tài khoản."""
+    __tablename__ = "tin_nhan_chat"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    nguoi_dung_id: Mapped[int] = mapped_column(ForeignKey("nguoi_dung.id"), index=True)
+    vai: Mapped[str] = mapped_column(String(10))  # user / assistant
+    noi_dung: Mapped[str] = mapped_column(Text)
+    luc: Mapped[datetime] = mapped_column(DateTime)

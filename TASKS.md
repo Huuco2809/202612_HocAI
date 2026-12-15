@@ -31,3 +31,8 @@
 - [x] Máy chủ: bảng tài khoản và phiên, băm mật khẩu, 3 vai trò, buộc đổi mật khẩu, quản lý tài khoản, ghi tên người vào nhật ký (C16–C18)
 - [x] Giao diện: trang đăng nhập, đổi mật khẩu bắt buộc, menu người dùng, màn hình Tài khoản, ẩn mục và nút theo vai trò
 - [ ] Người dùng duyệt đặc tả mới và thử đăng nhập thật bằng cả 3 vai trò
+
+## GĐ6. Chatbot hỏi đáp — đang làm
+- [ ] Máy chủ: bảng lưu tin nhắn theo tài khoản, công cụ tra sổ chỉ đọc, gọi AI, API chat (C19, C20)
+- [ ] Giao diện: nút nổi, khung chat, tải lịch sử, nút Xóa
+- [ ] Người dùng thử hỏi thật bằng khóa AI

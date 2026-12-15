@@ -42,6 +42,7 @@ Cách dùng hằng ngày: đẩy giấy chứng nhận kiểm định (GCN) ho�
   - **Biểu đồ:** trục ngang là điểm đo (1, 2, 3…), mỗi năm một đường.
   - **Bảng:** mỗi điểm đo một dòng, mỗi năm một cột, cột Chênh lệch = năm sau cùng trừ năm đầu tiên được chọn; chênh từ ngưỡng trở lên thì tô vàng. Điểm không đo (ghi "/") để trống và bỏ qua.
   - **Xu hướng một điểm:** bấm một dòng thì thấy điểm đó qua mọi năm. Mặc định là điểm thay đổi nhiều nhất.
+- F15. **Chatbot hỏi đáp** (mọi vai trò đều dùng được). Nút nổi góc phải dưới, mở khung chat trên mọi màn hình. Trả lời bằng tiếng Việt dựa trên dữ liệu sổ (vị trí, thiết bị đang lắp, hạn kiểm định, kết luận, sai số, lịch sử thay thế); Claude tra sổ qua các công cụ chỉ đọc nên con số lấy đúng từ sổ. Không sửa dữ liệu. Mỗi tài khoản một cuộc trò chuyện được lưu lại, có nút Xóa. Mỗi câu hỏi là một lần gọi AI (có tốn phí).
 
 ## Dữ liệu
 | Loại thông tin | Các mục | Lấy từ đâu | Ví dụ thật |
@@ -200,6 +201,9 @@ Không phiếu nào bị R2 đến R7 hoặc R11.
 - [ ] C18. Quản trị thêm người dùng, đổi vai trò, đặt lại mật khẩu, khóa; người bị khóa hoặc bị đặt lại mật khẩu bị đăng xuất ngay. Không khóa hoặc hạ quyền được quản trị cuối cùng. Nhật ký cập nhật ghi đúng tên người đẩy file, duyệt và hoàn tác.
 - [ ] C13. Xuất báo cáo đúng mẫu thì có 3 sheet, có mục I và II; "Số ngày hết hạn" của công tơ 231M Đồng Nai 3 là 110 khi xuất ngày 12/12/2026.
 
+- C19. Bấm nút chat nổi ở góc phải mở khung chat. Hỏi "công tơ nào sắp hết hạn ở Đồng Nai 3?" thì chatbot trả lời đúng theo sổ, kể tên thiết bị và ngày hạn; hỏi thứ không có trong sổ thì nói rõ không có, không bịa. Chatbot không thêm, sửa, xóa được gì trong sổ.
+- C20. Đóng trình duyệt mở lại vẫn thấy cuộc trò chuyện cũ của chính tài khoản đó; tài khoản khác không thấy. Có nút Xóa cuộc trò chuyện. AI lỗi hoặc hết tiền thì hiện thông báo tiếng Việt, tin nhắn đã gửi không mất. Chưa đăng nhập thì không gọi được chatbot.
+
 ## Giai đoạn
 ### GĐ1. Sổ vị trí và chi tiết
 - Chức năng: F1, F2, F9 (thẻ Thông tin, nút Sửa)
@@ -220,6 +224,10 @@ Không phiếu nào bị R2 đến R7 hoặc R11.
 ### GĐ5. Đăng nhập và phân quyền
 - Chức năng: đăng nhập, 3 vai trò, màn hình Tài khoản, ghi người làm vào Nhật ký (mô tả ở mục Màn hình)
 - Hoàn thành khi: C16, C17, C18
+
+### GĐ6. Chatbot hỏi đáp
+- Chức năng: F15 Chatbot
+- Hoàn thành khi: C19, C20
 
 ## Để sau
 - So với giới hạn cấp chính xác (ví dụ 0,2s: ±0,2 % ở cos 1), cần chuyên môn xác nhận từng điểm.
