@@ -20,7 +20,7 @@ export const ThuongHieu = () => (
 
 /** Tên hệ thống, viết hoa, ở giữa thanh trên cùng */
 export const TenHeThong = () => (
-  <div className="text-center text-base text-white drop-shadow leading-tight font-bold tracking-wide uppercase max-lg:hidden">{TEN_HE_THONG}</div>
+  <div className="text-center text-xl xl:text-2xl text-white drop-shadow leading-tight font-bold tracking-wide uppercase max-lg:hidden">{TEN_HE_THONG}</div>
 )
 
 /** Bộ lọc nhanh ở giữa: áp dụng cho mọi màn hình */
