@@ -6,13 +6,14 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.auth import can_dang_nhap, can_ky_thuat
 from app.bang_theo_doi import chuan, doc_ngay
 from app.database import get_db
 from app.doc_giay import gon
 from app.models import LanKiemDinh, ViTri
 from app.xu_ly import _khoa_ngay, lan_hien_tai
 
-router = APIRouter(prefix="/api")
+router = APIRouter(prefix="/api", dependencies=[Depends(can_dang_nhap)])
 
 
 def ghi_ngay(d: date | None) -> str | None:
@@ -85,7 +86,7 @@ def _chuan_pdm(s: str) -> str:
 
 
 @router.patch("/vi-tri/{id}")
-def sua_tay(id: str, body: SuaTay, db: Session = Depends(get_db)):
+def sua_tay(id: str, body: SuaTay, db: Session = Depends(get_db), _=Depends(can_ky_thuat)):
     v = _lay(db, id)
     for k, cot in MUC_SUA.items():
         if k not in body.model_fields_set:

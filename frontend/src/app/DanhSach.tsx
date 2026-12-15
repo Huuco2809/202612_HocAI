@@ -10,8 +10,8 @@ import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { go } from "@/shell/types"
 import { fmt, homNay, NHOM, type Loai } from "./data"
-import { boLocTrong, OKetQua, CacNhan, ChiTiet, ChonNhaMay, chuConLai, gomBo, HangLoc, moChiTiet, NhanTrangThai, NutCaiDat, NutXuat, ODem, useDanhSach, useTatCa, xauNhat, type BoLoc, type Dong } from "./parts"
-import { taiDanhSach, useStore } from "./store"
+import { boLocTrong, OKetQua, CacNhan, ChiTiet, chuConLai, gomBo, HangLoc, moChiTiet, NhanTrangThai, NutCaiDat, NutXuat, ODem, useDanhSach, useTatCa, xauNhat, type BoLoc, type Dong } from "./parts"
+import { layTtMo, taiDanhSach, useQuyen, useStore } from "./store"
 
 const KhongCo = () => (
   <Empty className="border">
@@ -147,8 +147,10 @@ function NhomA({ theoNhom }: { theoNhom: Record<Loai, Dong[]> }) {
 }
 
 export function DanhSach() {
-  const [loc, setLoc] = useState<BoLoc>({ ...boLocTrong, nhaMay: "Đồng Nai 3" })
+  // Từ Tổng quan bấm vào một ô đếm thì mở sẵn đúng trạng thái đó
+  const [loc, setLoc] = useState<BoLoc>(() => ({ ...boLocTrong, tt: layTtMo() }))
   const { dem, theoNhom, dong } = useDanhSach(loc)
+  const { capNhat } = useQuyen()
   const thay = TrangThaiTai()
   if (thay) return thay
   return (
@@ -157,11 +159,10 @@ export function DanhSach() {
         <p className="text-muted-foreground mr-auto text-xs">Hôm nay: {homNay().toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" })}. Bấm một dòng để xem chi tiết và sửa.</p>
         <NutCaiDat />
         <NutXuat ids={dong.map((d) => d.id)} />
-        <Button onClick={() => go("tai-len")}><Upload /> Đẩy file lên</Button>
+        {capNhat && <Button onClick={() => go("tai-len")}><Upload /> Đẩy file lên</Button>}
       </div>
-      <ChonNhaMay loc={loc} setLoc={setLoc} />
       <ODem dem={dem} loc={loc} setLoc={setLoc} />
-      <HangLoc loc={loc} setLoc={setLoc} coLoai />
+      <HangLoc loc={loc} setLoc={setLoc} />
       <NhomA theoNhom={theoNhom} />
     </>
   )

@@ -341,12 +341,13 @@ function NhatKy({ c }: { c: Ctx }) {
         {!nhatKy ? <div className="text-muted-foreground flex items-center gap-2 text-sm"><Spinner /> Đang tải…</div>
           : !nhatKy.length ? <p className="text-muted-foreground text-sm">Chưa có lần cập nhật nào.</p> : (
             <Table>
-              <TableHeader><TableRow>{["Lúc", "Cách", "Phiếu", "Vị trí", "Thay đổi", "File", ""].map((h, i) => <TableHead key={i}>{h}</TableHead>)}</TableRow></TableHeader>
+              <TableHeader><TableRow>{["Lúc", "Cách", "Người làm", "Phiếu", "Vị trí", "Thay đổi", "File", ""].map((h, i) => <TableHead key={i}>{h}</TableHead>)}</TableRow></TableHeader>
               <TableBody>
                 {nhatKy.map((d) => (
                   <TableRow key={d.id} className={d.daHoanTac ? "text-muted-foreground" : ""}>
                     <TableCell>{d.luc}</TableCell>
                     <TableCell>{d.cach}</TableCell>
+                    <TableCell>{d.nguoi}{d.nguoiHoanTac && <div className="text-muted-foreground text-xs">Hoàn tác: {d.nguoiHoanTac}</div>}</TableCell>
                     <TableCell className="font-medium">{d.tieuDe}</TableCell>
                     <TableCell><button className="underline-offset-4 hover:underline" onClick={() => moChiTiet(d.viTriId)}>{d.viTri || d.viTriId}</button></TableCell>
                     <TableCell className="max-w-96 whitespace-normal text-xs">{d.thayDoi.map((t) => `${t.muc}: ${t.cu || "—"} → ${t.moi || "—"}`).join("; ") || "Không đổi"}</TableCell>

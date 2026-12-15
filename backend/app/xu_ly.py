@@ -543,13 +543,13 @@ def danh_gia_phieu(db: Session, p: Phieu) -> DanhGia:
     return dg
 
 
-def _ghi_so(db: Session, p: Phieu, dg: DanhGia, cach: str) -> NhatKy:
+def _ghi_so(db: Session, p: Phieu, dg: DanhGia, cach: str, nguoi: str | None = None) -> NhatKy:
     vt = dg.vi_tri
     anh = chup(vt)
     truoc = tom_tat(vt)
     ap_dung(db, dg, p.du_lieu, p.file)
     nk = NhatKy(luc=datetime.now(), phieu_id=p.id, vi_tri_id=vt.id, file=p.file.ten, cach=cach,
-                thay_doi=khac_nhau(truoc, tom_tat(vt)), truoc=anh)
+                thay_doi=khac_nhau(truoc, tom_tat(vt)), truoc=anh, nguoi=nguoi)
     db.add(nk)
     p.thay_doi = nk.thay_doi
     return nk
@@ -569,7 +569,7 @@ def tao_phieu(db: Session, f: FileTaiLen, g: dict) -> Phieu:
     elif dg.canh_bao or dg.chan:
         p.trang_thai = CHO_XEM
     else:
-        _ghi_so(db, p, dg, "Tự động")
+        _ghi_so(db, p, dg, "Tự động", f.nguoi)
         p.trang_thai = TU_CAP_NHAT
     db.flush()
     return p
@@ -579,7 +579,7 @@ class LoiThaoTac(Exception):
     """Thao tác không làm được, kèm lời giải thích."""
 
 
-def duyet_phieu(db: Session, p: Phieu) -> NhatKy:
+def duyet_phieu(db: Session, p: Phieu, nguoi: str | None = None) -> NhatKy:
     if p.trang_thai != CHO_XEM:
         raise LoiThaoTac(f"Phiếu này đang ở trạng thái \"{p.trang_thai}\", không cập nhật được.")
     dg = danh_gia_phieu(db, p)
@@ -590,7 +590,7 @@ def duyet_phieu(db: Session, p: Phieu) -> NhatKy:
     if dg.chan or not dg.vi_tri:
         thieu = ", ".join(c["o"] for c in dg.canh_bao if c["ma"] == "thieu_bat_buoc")
         raise LoiThaoTac(f"Chưa cập nhật được, còn thiếu: {thieu}. Sửa các ô này rồi bấm Cập nhật.")
-    nk = _ghi_so(db, p, dg, "Bạn duyệt")
+    nk = _ghi_so(db, p, dg, "Bạn duyệt", nguoi)
     p.trang_thai = DA_CAP_NHAT
     db.flush()
     return nk
@@ -604,7 +604,7 @@ def sua_phieu(db: Session, p: Phieu, du_lieu: dict) -> None:
     db.flush()
 
 
-def hoan_tac(db: Session, nk: NhatKy) -> None:
+def hoan_tac(db: Session, nk: NhatKy, nguoi: str | None = None) -> None:
     if nk.da_hoan_tac:
         raise LoiThaoTac("Lần cập nhật này đã được hoàn tác.")
     sau = db.scalar(select(NhatKy).where(NhatKy.vi_tri_id == nk.vi_tri_id, NhatKy.id > nk.id, NhatKy.da_hoan_tac.is_(False)))
@@ -612,7 +612,7 @@ def hoan_tac(db: Session, nk: NhatKy) -> None:
         raise LoiThaoTac(f'Vị trí này còn lần cập nhật sau (file "{sau.file}"). Hãy hoàn tác lần đó trước.')
     vt = db.get(ViTri, nk.vi_tri_id)
     khoi_phuc(db, vt, nk.truoc)
-    nk.da_hoan_tac, nk.luc_hoan_tac = True, datetime.now()
+    nk.da_hoan_tac, nk.luc_hoan_tac, nk.nguoi_hoan_tac = True, datetime.now(), nguoi
     p = db.get(Phieu, nk.phieu_id)
     if p:
         p.trang_thai = DA_HOAN_TAC

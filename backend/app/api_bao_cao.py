@@ -1,6 +1,7 @@
 """Cài đặt và xuất Excel."""
 from datetime import date
 
+from app.auth import can_dang_nhap, can_quan_tri
 from fastapi import APIRouter, Body, Depends, HTTPException
 from fastapi.responses import Response
 from sqlalchemy import select
@@ -13,7 +14,7 @@ from app.models import ViTri
 from app.xu_ly import cong_nam, lan_hien_tai
 from app.xuat import xuat_excel
 
-router = APIRouter(prefix="/api")
+router = APIRouter(prefix="/api", dependencies=[Depends(can_dang_nhap)])
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
@@ -23,7 +24,7 @@ def lay_cai_dat(db: Session = Depends(get_db)):
 
 
 @router.put("/cai-dat")
-def luu_cai_dat(body: dict = Body(...), db: Session = Depends(get_db)):
+def luu_cai_dat(body: dict = Body(...), db: Session = Depends(get_db), _=Depends(can_quan_tri)):
     cu = cai_dat.doc(db)
     try:
         moi = cai_dat.luu(db, {**cu, **body})

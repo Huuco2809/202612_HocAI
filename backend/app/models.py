@@ -98,6 +98,7 @@ class FileTaiLen(Base):
     trang_thai: Mapped[str] = mapped_column(String(20), default="Chờ đọc")  # Chờ đọc / Đang đọc / Xong / Lỗi / Không đọc
     loi: Mapped[str | None] = mapped_column(Text)
     so_trang: Mapped[int | None] = mapped_column(Integer)
+    nguoi: Mapped[str | None] = mapped_column(String(80))  # tên đăng nhập người đẩy file
 
 
 class Phieu(Base):
@@ -135,6 +136,8 @@ class NhatKy(Base):
     truoc: Mapped[dict] = mapped_column(JSON)  # ảnh chụp vị trí trước khi cập nhật
     da_hoan_tac: Mapped[bool] = mapped_column(Boolean, default=False)
     luc_hoan_tac: Mapped[datetime | None] = mapped_column(DateTime)
+    nguoi: Mapped[str | None] = mapped_column(String(80))  # ai cập nhật (với "Tự động": người đẩy file)
+    nguoi_hoan_tac: Mapped[str | None] = mapped_column(String(80))
 
 
 class CaiDat(Base):
@@ -142,3 +145,29 @@ class CaiDat(Base):
     __tablename__ = "cai_dat"
     khoa: Mapped[str] = mapped_column(String(40), primary_key=True)
     gia_tri: Mapped[dict | float | int] = mapped_column(JSON)
+
+
+VAI_TRO = ("xem", "ky_thuat", "quan_tri")
+
+
+class NguoiDung(Base):
+    """Tài khoản đăng nhập. Mật khẩu chỉ lưu dạng băm."""
+    __tablename__ = "nguoi_dung"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    ten_dang_nhap: Mapped[str] = mapped_column(String(40), unique=True)
+    ho_ten: Mapped[str] = mapped_column(String(80), default="")
+    mat_khau: Mapped[str] = mapped_column(String(300))
+    vai_tro: Mapped[str] = mapped_column(String(20))  # xem / ky_thuat / quan_tri
+    khoa: Mapped[bool] = mapped_column(Boolean, default=False)
+    phai_doi_mat_khau: Mapped[bool] = mapped_column(Boolean, default=False)
+    tao_luc: Mapped[datetime] = mapped_column(DateTime)
+
+
+class PhienDangNhap(Base):
+    """Một lần đăng nhập còn hiệu lực. Chỉ lưu bản băm của mã trong cookie."""
+    __tablename__ = "phien_dang_nhap"
+
+    ma_bam: Mapped[str] = mapped_column(String(64), primary_key=True)
+    nguoi_dung_id: Mapped[int] = mapped_column(ForeignKey("nguoi_dung.id"), index=True)
+    het_han: Mapped[datetime] = mapped_column(DateTime)

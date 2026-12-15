@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pymupdf
+from app.auth import can_dang_nhap, can_ky_thuat
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 from sqlalchemy import select
@@ -16,7 +17,7 @@ from app.models import FileTaiLen, NhatKy, Phieu
 from app.api import lan_ra
 from app.xu_ly import CHO_XEM, BO_QUA, KHAC, LoiThaoTac, duyet_phieu, hoan_tac, lan_tu_giay, sua_phieu
 
-router = APIRouter(prefix="/api")
+router = APIRouter(prefix="/api", dependencies=[Depends(can_dang_nhap)])
 DOC_DUOC = {".pdf", ".docx", ".doc"}
 BO_QUA_TEN = {"thumbs.db", "desktop.ini", ".ds_store"}
 
@@ -45,7 +46,7 @@ def nhat_ky_ra(n: NhatKy, db: Session) -> dict:
     p = db.get(Phieu, n.phieu_id)
     return {"tieuDe": p.tieu_de if p else "", "trang": p.trang if p else None, "fileId": p.file_id if p else None,
             "viTri": (p.cach_tim or "").rsplit(" (", 1)[0] if p else "","id": n.id, "luc": n.luc.strftime("%d/%m/%Y %H:%M"), "phieuId": n.phieu_id, "viTriId": n.vi_tri_id,
-            "file": n.file, "cach": n.cach, "thayDoi": n.thay_doi, "daHoanTac": n.da_hoan_tac,
+            "file": n.file, "cach": n.cach, "nguoi": n.nguoi, "nguoiHoanTac": n.nguoi_hoan_tac, "thayDoi": n.thay_doi, "daHoanTac": n.da_hoan_tac,
             "lucHoanTac": n.luc_hoan_tac.strftime("%d/%m/%Y %H:%M") if n.luc_hoan_tac else None}
 
 
@@ -54,7 +55,7 @@ def _ten_an_toan(ten: str) -> str:
 
 
 @router.post("/tai-len")
-async def tai_len(files: list[UploadFile] = File(...), duong_dan: list[str] = Form(default=[]), db: Session = Depends(get_db)):
+async def tai_len(files: list[UploadFile] = File(...), duong_dan: list[str] = Form(default=[]), db: Session = Depends(get_db), me=Depends(can_ky_thuat)):
     dot = uuid.uuid4().hex[:12]
     thu_muc = thu_muc_file() / dot
     thu_muc.mkdir(parents=True, exist_ok=True)
@@ -66,7 +67,7 @@ async def tai_len(files: list[UploadFile] = File(...), duong_dan: list[str] = Fo
         dich = thu_muc / f"{i:03d}_{_ten_an_toan(ten)}"
         dich.write_bytes(await up.read())
         doc_duoc = Path(ten).suffix.lower() in DOC_DUOC
-        db.add(FileTaiLen(dot=dot, ten=ten, duong_dan=str(dich), luc=datetime.now(),
+        db.add(FileTaiLen(dot=dot, ten=ten, duong_dan=str(dich), luc=datetime.now(), nguoi=me.ten_dang_nhap,
                           trang_thai="Chờ đọc" if doc_duoc else "Không đọc",
                           loi=None if doc_duoc else "Chỉ đọc được file PDF hoặc Word (.docx)."))
         nhan += 1
@@ -98,7 +99,7 @@ def _phieu(db: Session, id: int) -> Phieu:
 
 
 @router.patch("/phieu/{id}")
-def sua(id: int, body: dict, db: Session = Depends(get_db)):
+def sua(id: int, body: dict, db: Session = Depends(get_db), _=Depends(can_ky_thuat)):
     p = _phieu(db, id)
     try:
         sua_phieu(db, p, body.get("duLieu") or {})
@@ -109,10 +110,10 @@ def sua(id: int, body: dict, db: Session = Depends(get_db)):
 
 
 @router.post("/phieu/{id}/cap-nhat")
-def cap_nhat(id: int, db: Session = Depends(get_db)):
+def cap_nhat(id: int, db: Session = Depends(get_db), me=Depends(can_ky_thuat)):
     p = _phieu(db, id)
     try:
-        duyet_phieu(db, p)
+        duyet_phieu(db, p, me.ten_dang_nhap)
     except LoiThaoTac as e:
         db.commit()
         raise HTTPException(400, str(e))
@@ -121,7 +122,7 @@ def cap_nhat(id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/phieu/{id}/bo-qua")
-def bo_qua(id: int, db: Session = Depends(get_db)):
+def bo_qua(id: int, db: Session = Depends(get_db), _=Depends(can_ky_thuat)):
     p = _phieu(db, id)
     if p.trang_thai != CHO_XEM:
         raise HTTPException(400, "Chỉ bỏ qua được phiếu đang chờ xem.")
@@ -136,12 +137,12 @@ def nhat_ky(db: Session = Depends(get_db)):
 
 
 @router.post("/nhat-ky/{id}/hoan-tac")
-def bo_cap_nhat(id: int, db: Session = Depends(get_db)):
+def bo_cap_nhat(id: int, db: Session = Depends(get_db), me=Depends(can_ky_thuat)):
     n = db.get(NhatKy, id)
     if not n:
         raise HTTPException(404, "Không tìm thấy lần cập nhật này")
     try:
-        hoan_tac(db, n)
+        hoan_tac(db, n, me.ten_dang_nhap)
     except LoiThaoTac as e:
         raise HTTPException(400, str(e))
     db.commit()
@@ -156,7 +157,7 @@ def _file(db: Session, id: int) -> FileTaiLen:
 
 
 @router.post("/file/{id}/doc-lai")
-def doc_lai(id: int, db: Session = Depends(get_db)):
+def doc_lai(id: int, db: Session = Depends(get_db), _=Depends(can_ky_thuat)):
     f = _file(db, id)
     if f.trang_thai != "Lỗi":
         raise HTTPException(400, "Chỉ đọc lại được file bị lỗi.")

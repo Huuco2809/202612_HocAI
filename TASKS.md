@@ -26,3 +26,8 @@
 - [x] Tính so sánh ở máy chủ: ghép điểm công tơ (Pha + %In + cos, Umax/Umin riêng), TU/TI (cuộn + % dung lượng + mức), tóm tắt, chênh lệch, ngưỡng theo Cài đặt (F14)
 - [x] Thẻ So sánh qua các năm lấy kết quả từ máy chủ: Hai lần / Nhiều lần, biểu đồ, bảng, xu hướng một điểm (F9, F14)
 - [x] Kiểm tra C12, C15 bằng biên bản 2026 thật của công tơ 20017051 và dữ liệu thử; C14 cần AI đọc thật cả thư mục
+
+## GĐ5. Đăng nhập và phân quyền
+- [x] Máy chủ: bảng tài khoản và phiên, băm mật khẩu, 3 vai trò, buộc đổi mật khẩu, quản lý tài khoản, ghi tên người vào nhật ký (C16–C18)
+- [x] Giao diện: trang đăng nhập, đổi mật khẩu bắt buộc, menu người dùng, màn hình Tài khoản, ẩn mục và nút theo vai trò
+- [ ] Người dùng duyệt đặc tả mới và thử đăng nhập thật bằng cả 3 vai trò

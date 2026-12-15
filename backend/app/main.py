@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
-from app import api_bao_cao, api_tai_len, hang_doi
+from app import api_bao_cao, api_tai_len, auth, hang_doi
 from app.api import router
 from app.database import ROOT, SessionLocal
 from app.nap_san import nap_san_neu_trong
@@ -13,6 +13,7 @@ from app.nap_san import nap_san_neu_trong
 async def lifespan(_app: FastAPI):
     with SessionLocal() as db:
         nap_san_neu_trong(db)
+    auth.khoi_tao()
     hang_doi.bat_dau()
     yield
 
@@ -26,6 +27,7 @@ def health():
     return {"ok": True}
 
 
+app.include_router(auth.router)
 app.include_router(router)
 app.include_router(api_tai_len.router)
 app.include_router(api_bao_cao.router)

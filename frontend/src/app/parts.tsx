@@ -18,7 +18,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { conNgay, fmt, hanCua, laySoSanh, linkFile, xuatBaoCao, xuatTheoLoc, type KetQuaSoSanh, NHOM, pdmHetHan, TRANG_THAI, trangThai, type LanKiemDinh, type Loai, type NhaMay, type SuaTay, type ThietBi, type TrangThai } from "./data"
-import { luuCaiDatMoi, setStore, suaTay, useStore } from "./store"
+import { luuCaiDatMoi, setStore, suaTay, useQuyen, useStore } from "./store"
 
 // ---------- Nhãn ----------
 const MAU: Record<TrangThai, string> = {
@@ -58,12 +58,29 @@ export function useTatCa(): Dong[] {
   return useMemo(() => danhSach.map((t) => toDong(t, sapHet, gap)), [sapHet, gap, danhSach])
 }
 
-export function useDanhSach(loc: BoLoc) {
+/** Các thiết bị thỏa bộ lọc nhanh ở thanh đầu trang (nhà máy, nhóm) */
+export function useTatCaLoc(): Dong[] {
   const tatCa = useTatCa()
+  const { nhaMay, loai } = useStore()
+  return useMemo(() => tatCa.filter((d) => (!nhaMay || d.nhaMay === nhaMay) && (!loai || d.loai === loai)), [tatCa, nhaMay, loai])
+}
+
+/** Lý do cảnh báo của một thiết bị; rỗng là bình thường. mucDo: đỏ = cần làm ngay, vàng = chú ý */
+export type LyDo = { ten: string; mucDo: "do" | "vang" }
+export const lyDoCanhBao = (d: Dong): LyDo[] => [
+  ...(d.tt === "Quá hạn" || d.tt === "Gấp" ? [{ ten: d.tt, mucDo: "do" as const }] : []),
+  ...(d.tt === "Sắp hết hạn" ? [{ ten: d.tt, mucDo: "vang" as const }] : []),
+  ...(d.khongDat ? [{ ten: "Không đạt", mucDo: "do" as const }] : []),
+]
+/** Số thiết bị có cảnh báo (cho chuông trên đầu trang) */
+export const demCanhBao = (ds: Dong[]) => ds.filter((d) => lyDoCanhBao(d).length > 0).length
+
+export function useDanhSach(loc: BoLoc) {
+  const tatCa = useTatCaLoc()
   const q = loc.tim.trim().toLowerCase()
   // Ô đếm tính theo mọi bộ lọc trừ trạng thái, để bấm vào là lọc đúng
   const coSo = tatCa.filter((d) =>
-    (!loc.nhaMay || d.nhaMay === loc.nhaMay) && (!loc.loai || d.loai === loc.loai) && (!loc.tinhChat || d.tinhChat.includes(loc.tinhChat)) &&
+    (!loc.loai || d.loai === loc.loai) && (!loc.tinhChat || d.tinhChat.includes(loc.tinhChat)) &&
     (!q || [d.ten, d.soCheTao, d.kieu, ...d.lichSu.flatMap((l) => [l.soTem, l.soGcn])].some((v) => (v ?? "").toLowerCase().includes(q))))
   const dem = Object.fromEntries(TRANG_THAI.map((s) => [s, coSo.filter((d) => d.tt === s).length])) as Record<TrangThai, number>
   const dong = coSo.filter((d) => !loc.tt || d.tt === loc.tt)
@@ -199,7 +216,12 @@ export function NutXuat({ ids }: { ids: string[] }) {
 
 // ---------- Cài đặt ----------
 const soVN = (n: number) => String(n).replace(".", ",")
+/** Chỉ quản trị đổi được Cài đặt */
 export function NutCaiDat() {
+  const { quanTri } = useQuyen()
+  return quanTri ? <HopCaiDat /> : null
+}
+function HopCaiDat() {
   const st = useStore()
   const giaTriDau = () => ({
     sapHet: String(st.sapHet), gap: String(st.gap), ct: String(st.chuKy["Công tơ"]), tu: String(st.chuKy.TU), ti: String(st.chuKy.TI),
@@ -590,7 +612,12 @@ export function ChiTiet({ d }: { d: Dong }) {
 
 // ---------- Sửa các mục không có trên giấy ----------
 const MUC_SUA: [keyof SuaTay, string][] = [["heSoNhan", "Hệ số nhân"], ["ct", "CT ratio"], ["pt", "PT ratio"], ["pdm", "Hạn phê duyệt mẫu (dd/mm/yyyy, \"Không\" hoặc \"Được miễn\")"], ["soQdPdm", "Số QĐ phê duyệt mẫu"], ["keHoachPdm", "Kế hoạch phê duyệt mẫu"]]
+/** Chỉ quản lý kỹ thuật và quản trị sửa được thông số */
 export function NutSua({ d }: { d: Dong }) {
+  const { capNhat } = useQuyen()
+  return capNhat ? <HopSua d={d} /> : null
+}
+function HopSua({ d }: { d: Dong }) {
   const [mo, setMo] = useState(false)
   const [dangLuu, setDangLuu] = useState(false)
   const [loi, setLoi] = useState("")

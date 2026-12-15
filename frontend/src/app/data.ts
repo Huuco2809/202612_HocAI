@@ -62,6 +62,9 @@ const boRong = <T,>(x: T): T => {
   return x
 }
 
+/** Phiên đăng nhập hết hạn giữa chừng: kho dùng chung đăng ký hàm này để quay về màn hình đăng nhập */
+export const khiHetPhien: { chay: () => void } = { chay: () => {} }
+
 async function goi<T>(url: string, init?: RequestInit): Promise<T> {
   let r: Response
   try {
@@ -72,6 +75,7 @@ async function goi<T>(url: string, init?: RequestInit): Promise<T> {
   if (!r.ok) {
     let loi = ""
     try { const j = await r.json(); loi = typeof j.detail === "string" ? j.detail : "" } catch { /* không phải JSON */ }
+    if (r.status === 401 && !url.startsWith("/api/dang-nhap") && !url.startsWith("/api/toi")) khiHetPhien.chay()
     throw new Error(loi || `Có lỗi khi xử lý (mã ${r.status}). Thử lại sau.`)
   }
   return boRong(await r.json()) as T
@@ -94,6 +98,7 @@ export type Phieu = {
 export type FileTL = { id: number; ten: string; trangThai: "Chờ đọc" | "Đang đọc" | "Xong" | "Lỗi" | "Không đọc"; loi?: string; soTrang?: number; luc: string }
 export type LanDay = { dot?: string; files: FileTL[]; phieu: Phieu[]; choXem: Phieu[] }
 export type DongNhatKy = {
+  nguoi?: string; nguoiHoanTac?: string
   id: number; luc: string; phieuId: number; viTriId: string; file: string; cach: string; thayDoi: ThayDoi[]
   daHoanTac: boolean; lucHoanTac?: string; tieuDe: string; trang?: string; fileId?: number; viTri: string
 }
@@ -128,6 +133,7 @@ async function taiVe(url: string, init?: RequestInit) {
   if (!r.ok) {
     let loi = ""
     try { const j = await r.json(); loi = typeof j.detail === "string" ? j.detail : "" } catch { /* không phải JSON */ }
+    if (r.status === 401) khiHetPhien.chay()
     throw new Error(loi || `Không xuất được file (mã ${r.status}).`)
   }
   const ten = /filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") ?? "")?.[1] ?? "bao-cao.xlsx"
@@ -163,3 +169,14 @@ export const laySoSanh = (id: string, q: { chon?: number[]; dl?: string; cuon?: 
     return (await r.json()) as KetQuaSoSanh
   }, () => { throw new Error("Không kết nối được tới ứng dụng. Kiểm tra ứng dụng còn đang chạy không.") })
 }
+
+// ---------- Đăng nhập và tài khoản ----------
+export type VaiTro = "xem" | "ky_thuat" | "quan_tri"
+export type Nguoi = { id: number; tenDangNhap: string; hoTen: string; vaiTro: VaiTro; tenVaiTro: string; khoa: boolean; phaiDoiMatKhau: boolean; taoLuc: string }
+export const layToi = () => goi<Nguoi>("/api/toi")
+export const dangNhap = (tenDangNhap: string, matKhau: string) => goi<Nguoi>("/api/dang-nhap", { method: "POST", headers: JSON_H, body: JSON.stringify({ tenDangNhap, matKhau }) })
+export const dangXuat = () => goi<{ ok: boolean }>("/api/dang-xuat", { method: "POST" })
+export const doiMatKhau = (matKhauCu: string, matKhauMoi: string) => goi<Nguoi>("/api/doi-mat-khau", { method: "POST", headers: JSON_H, body: JSON.stringify({ matKhauCu, matKhauMoi }) })
+export const layNguoiDung = () => goi<Nguoi[]>("/api/nguoi-dung")
+export const themNguoiDung = (v: { tenDangNhap: string; hoTen: string; vaiTro: VaiTro; matKhau: string }) => goi<Nguoi>("/api/nguoi-dung", { method: "POST", headers: JSON_H, body: JSON.stringify(v) })
+export const suaNguoiDung = (id: number, v: { hoTen?: string; vaiTro?: VaiTro; khoa?: boolean; matKhauMoi?: string }) => goi<Nguoi>(`/api/nguoi-dung/${id}`, { method: "PATCH", headers: JSON_H, body: JSON.stringify(v) })

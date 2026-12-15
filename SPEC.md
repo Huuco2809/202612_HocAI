@@ -1,5 +1,5 @@
 ---
-status: approved
+status: draft
 ---
 # Sổ kiểm định thiết bị đo đếm
 
@@ -83,9 +83,23 @@ Năm trạng thái không chồng lên nhau.
 Chỉ so các lần kiểm định của **cùng một thiết bị** (cùng số chế tạo). Sau khi thay thế, việc so sánh bắt đầu lại từ thiết bị mới.
 
 ## Màn hình
-- M1. **Thiết bị:**
+- **Đăng nhập (mọi màn hình):** cần đăng nhập bằng tên đăng nhập và mật khẩu (mật khẩu lưu dạng băm, không lưu chữ thật). Ở lại đăng nhập 7 ngày, không khóa khi nhập sai. Ba vai trò:
+  - **Chỉ xem:** xem sổ, Tổng quan, Lịch, Cảnh báo, Báo cáo; xuất Excel; mở file gốc. Không có mục Đẩy file & cập nhật, không có nút Sửa.
+  - **Quản lý kỹ thuật:** như Chỉ xem, thêm đẩy file, duyệt phiếu, hoàn tác, sửa thông số tay (Hệ số nhân, CT/PT, PDM).
+  - **Quản trị:** toàn quyền, thêm Cài đặt và màn hình Tài khoản.
+  - Lần đầu bật ứng dụng có sẵn tài khoản **admin** (mật khẩu ban đầu Admin@123); đăng nhập lần đầu bị buộc đổi mật khẩu. Người mới tạo, hoặc vừa được đặt lại mật khẩu, cũng bị buộc đổi.
+  - Menu người dùng ở thanh trên cùng: đổi mật khẩu, đăng xuất. Nhật ký cập nhật ghi thêm người làm (và người hoàn tác).
+- **Khung chung (mọi màn hình):**
+  - **Thanh trên cùng:** bên trái logo và tên "Hệ thống Giám sát Thiết bị Đo đếm Điện năng"; ở giữa bộ lọc nhanh **Nhà máy** (Tất cả / Đồng Nai 3 / Đồng Nai 4) và **Nhóm** (Công tơ, TU, TI), áp dụng cho mọi màn hình; bên phải menu người dùng, chuông cảnh báo kèm số thiết bị đang có cảnh báo (Quá hạn, Gấp, Sắp hết hạn, Không đạt; đếm trên toàn sổ, bấm vào mở màn hình Cảnh báo) và giờ cập nhật dữ liệu gần nhất.
+  - **Menu bên trái:** Tổng quan; Danh mục thiết bị; Lịch & Kế hoạch kiểm định; Cảnh báo; Báo cáo & Pháp lý; và Đẩy file & cập nhật (giữ lại vì là việc làm hằng ngày).
+- M0. **Tổng quan:** 5 ô đếm trạng thái hạn (bấm vào mở Danh mục thiết bị đã lọc đúng trạng thái đó); bảng "Việc sắp đến hạn" (Quá hạn, Gấp, Sắp hết hạn, gần nhất trước, tối đa 12 dòng); khung "Cần chú ý" đếm Không đạt; nút chính "Đẩy file lên".
+- M4. **Lịch & Kế hoạch kiểm định:** hai cách xem, theo Hạn kiểm định hoặc theo Kế hoạch; thiết bị gom theo tháng, mỗi dòng có hạn, còn bao nhiêu ngày, kế hoạch, trạng thái. Thiết bị chưa có ngày được đếm ở cuối trang. Nút Cài đặt để đổi chu kỳ kế hoạch.
+- M5. **Cảnh báo:** danh sách thiết bị có cảnh báo, lọc theo loại (Quá hạn, Gấp, Sắp hết hạn, Không đạt), mỗi loại có số đếm; mức đỏ xếp trước. Chỉ dựa trên giấy kiểm định đã đẩy lên.
+- M6. **Báo cáo & Pháp lý:** hai nút xuất Excel (đúng mẫu; theo bộ lọc trên cùng) và bảng "Giấy kiểm định gốc" (loại giấy, ngày, số GCN, số tem, hiệu lực, nút Mở file gốc), có ô tìm.
+- M7. **Tài khoản (chỉ Quản trị):** bảng tài khoản (tên đăng nhập, họ tên, vai trò, tình trạng); thêm người dùng kèm mật khẩu tạm; đổi vai trò; đặt lại mật khẩu; khóa hoặc mở khóa. Không xóa tài khoản. Luôn còn ít nhất một quản trị đang hoạt động; không tự khóa mình.
+- M1. **Danh mục thiết bị** (trước gọi là Thiết bị; nhà máy và nhóm chọn ở thanh trên cùng, không còn thẻ chọn nhà máy riêng):
   - Đầu trang có nút chính "Đẩy file lên", nút Xuất báo cáo đúng mẫu, nút Xuất theo bộ lọc và nút Cài đặt.
-  - Chọn nhà máy, 5 ô đếm, một hàng tìm kiếm và nút Bộ lọc.
+  - 5 ô đếm, một hàng tìm kiếm và nút Bộ lọc (trạng thái, tính chất).
   - Danh sách chia 3 nhóm, mỗi dòng hiện **đủ thông tin như bảng theo dõi**. Bảng rộng thì cuộn ngang; cột Tên thiết bị (bên trái), cột **Kết quả kiểm định** và cột Trạng thái (bên phải) luôn đứng yên.
     - Kết quả kiểm định lấy từ giấy mới nhất: Kết luận (Đạt / Không đạt), số hạng mục đạt (ví dụ 10/10), sai số lớn nhất (công tơ: lớn nhất trong các cột Wh, Varh; TU/TI: lớn nhất của F). Bấm vào để mở chi tiết ở thẻ Kết quả kiểm định. Vị trí chưa có giấy ghi "Chưa có giấy".
     - Công tơ: Tên thiết bị, Nhà máy, Vị trí lắp đặt, Tính chất, Loại công tơ, Kiểu công tơ, Số chế tạo, Hệ số nhân, CT ratio, PT ratio, Cấp chính xác, Ngày kiểm định gần nhất, Số tem, Hạn kiểm định · còn N ngày, Kế hoạch kiểm định, Hạn PDM, Số QĐ PDM, Trạng thái.
@@ -181,6 +195,9 @@ Không phiếu nào bị R2 đến R7 hoặc R11.
 - [ ] C12. Đẩy GCN 2024 và biên bản 2026 của công tơ 20017051 lên. Thẻ So sánh, Hai lần 2024 → 2026, Giao Wh: dòng ABC · 100% In · cos 1 có −0,030 → −0,020, chênh +0,010; ô tóm tắt ghi "4 / 29" điểm thay đổi từ 0,1 trở lên; nhiều nhất là B · 100% In · cos 1, +0,180 (tô vàng).
 - [ ] C14. Đẩy cả thư mục "ket qua kiem dinh cong to 2026" lên thì 20 công tơ đang lắp có thêm lần 2026, tem VN/N508 – A032xx; 3 công tơ cũ (17029749, 13130609, 13130607) vào Lịch sử thay thế với kết luận Không đạt; file "Thong so kiem dinh cac cong to.pdf" báo trùng; TI 271 pha A có ô "0,062" tô vàng.
 - [ ] C15. Sau khi đẩy thêm giấy năm 2021 của 20017051 (dữ liệu thử), chọn Nhiều lần thì thấy 3 cột 2021, 2024, 2026, biểu đồ 3 đường; Chênh lệch là 2026 trừ 2021. TI 271 pha A: dung lượng 100% (2021) và 30 VA (2026) ghép cùng một dòng.
+- [ ] C16. Chưa đăng nhập thì mọi trang chỉ hiện màn hình đăng nhập. Đăng nhập admin / Admin@123 lần đầu thì bị buộc đổi mật khẩu; đổi xong mới vào được ứng dụng. Mật khẩu trong cơ sở dữ liệu là chuỗi băm, không đọc ra được.
+- [ ] C17. Tài khoản Chỉ xem: không thấy mục Đẩy file & cập nhật, Tài khoản, nút Sửa, nút Cài đặt; gọi thẳng các chức năng cập nhật thì bị từ chối. Quản lý kỹ thuật: đẩy file, duyệt, hoàn tác, sửa thông số được nhưng không thấy Cài đặt và Tài khoản. Quản trị: thấy tất cả.
+- [ ] C18. Quản trị thêm người dùng, đổi vai trò, đặt lại mật khẩu, khóa; người bị khóa hoặc bị đặt lại mật khẩu bị đăng xuất ngay. Không khóa hoặc hạ quyền được quản trị cuối cùng. Nhật ký cập nhật ghi đúng tên người đẩy file, duyệt và hoàn tác.
 - [ ] C13. Xuất báo cáo đúng mẫu thì có 3 sheet, có mục I và II; "Số ngày hết hạn" của công tơ 231M Đồng Nai 3 là 110 khi xuất ngày 12/12/2026.
 
 ## Giai đoạn
@@ -200,9 +217,17 @@ Không phiếu nào bị R2 đến R7 hoặc R11.
 - Chức năng: F9 (thẻ So sánh), F14
 - Hoàn thành khi: C12, C14, C15
 
+### GĐ5. Đăng nhập và phân quyền
+- Chức năng: đăng nhập, 3 vai trò, màn hình Tài khoản, ghi người làm vào Nhật ký (mô tả ở mục Màn hình)
+- Hoàn thành khi: C16, C17, C18
+
 ## Để sau
 - So với giới hạn cấp chính xác (ví dụ 0,2s: ±0,2 % ở cos 1), cần chuyên môn xác nhận từng điểm.
 - So sánh toàn bộ thiết bị giữa 2 năm trên một bảng (mỗi thiết bị một dòng).
 - Tổng hợp theo năm.
 - Thêm hoặc bớt vị trí đo đếm trong ứng dụng.
-- Đăng nhập, phân quyền, email nhắc hạn.
+
+- Cảnh báo mất áp, mất dòng, lệch sản lượng giữa công tơ chính và dự phòng (cần dữ liệu đo trực tiếp).
+- Bộ lọc theo Tổ máy, Xuất tuyến, Điểm đo ranh giới (sổ chưa có các trường này).
+- Lịch sử niêm phong kẹp chì.
+- Khóa tạm sau nhiều lần nhập sai mật khẩu, email nhắc hạn, quên mật khẩu tự động.
